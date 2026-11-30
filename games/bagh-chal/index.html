@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bagh Chal — बाघ चाल | Nepal Games Hub</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23FF9933'/><text x='50' y='66' font-size='52' text-anchor='middle'>🐅</text></svg>">
+<style>
+:root{
+  --indigo:#1A1446; --saffron:#FF9933; --gold:#D4AF37; --cream:#FFF6E8; --ink:#241F3E;
+  --card:#fffdf6; --muted:#6b6486;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--indigo);color:var(--ink);
+  font-family:"Noto Sans Devanagari","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;}
+body{min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; align-items:center;}
+button{font-family:inherit; cursor:pointer; border:none;}
+.hidden{display:none !important;}
+
+/* ---------- header ---------- */
+header{width:100%; max-width:560px; display:flex; align-items:center; gap:8px;
+  padding:10px 12px 6px; color:var(--cream);}
+header .logo{font-size:22px; font-weight:800; letter-spacing:.3px; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+header .logo small{color:var(--gold); font-weight:700;}
+.hbtn{background:rgba(255,246,232,.12); color:var(--cream); border:1px solid rgba(212,175,55,.55);
+  border-radius:10px; min-width:40px; height:38px; padding:0 10px; font-size:15px; font-weight:700;}
+.hbtn:active{background:rgba(255,153,51,.35);}
+.coins-pill{background:rgba(212,175,55,.18); border:1px solid var(--gold); color:#ffe9a8;
+  border-radius:999px; padding:6px 10px; font-weight:800; font-size:14px; white-space:nowrap;}
+
+main{width:100%; max-width:560px; flex:1; display:flex; flex-direction:column; padding:0 12px 18px;}
+.screen{display:flex; flex-direction:column; gap:12px; animation:fadein .25s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+/* ---------- menu ---------- */
+.cover{width:100%; border-radius:18px; border:2px solid var(--gold); display:block;
+  box-shadow:0 10px 30px rgba(0,0,0,.45); aspect-ratio:1/1; object-fit:cover;}
+.menu-card{background:var(--card); border-radius:18px; padding:16px; border:1px solid #eadfc2;
+  box-shadow:0 6px 22px rgba(0,0,0,.35);}
+.menu-card h1{margin:0 0 2px; font-size:26px; color:var(--indigo);}
+.menu-card h1 .ne{color:#8a5a00;}
+.menu-card p.sub{margin:0 0 12px; color:var(--muted); font-size:14px; line-height:1.45;}
+.bigbtn{display:block; width:100%; text-align:left; background:linear-gradient(180deg,#ffb35c,#FF9933);
+  color:#2a1500; font-size:17px; font-weight:800; padding:14px 16px; border-radius:14px; margin-top:10px;
+  box-shadow:0 4px 0 #c96f0e, 0 6px 14px rgba(0,0,0,.25);}
+.bigbtn:active{transform:translateY(3px); box-shadow:0 1px 0 #c96f0e;}
+.bigbtn.secondary{background:var(--cream); color:var(--indigo); box-shadow:0 4px 0 #d8c49a, 0 6px 14px rgba(0,0,0,.2);
+  border:1px solid #e5d5ae;}
+.bigbtn .sub2{display:block; font-size:12.5px; font-weight:600; color:#6b4a12; margin-top:2px;}
+.bigbtn.secondary .sub2{color:var(--muted);}
+.bigbtn .ne{font-weight:700;}
+.skin-row{display:flex; gap:8px; margin-top:12px;}
+.skin-btn{flex:1; padding:10px 4px; border-radius:12px; border:2px solid #e5d5ae; background:#fff;
+  font-size:13px; font-weight:800; color:var(--ink);}
+.skin-btn.on{border-color:var(--saffron); background:#fff1de; box-shadow:0 0 0 2px rgba(255,153,51,.35);}
+.skin-btn .dot{display:block; width:22px; height:22px; border-radius:50%; margin:0 auto 4px; border:2px solid rgba(0,0,0,.2);}
+.greet{color:var(--cream); opacity:.9; font-size:13px; text-align:center; margin-top:2px;}
+
+/* ---------- setup ---------- */
+.opt-group{background:var(--card); border-radius:16px; padding:14px; border:1px solid #eadfc2;}
+.opt-group h2{margin:0 0 10px; font-size:16px; color:var(--indigo);}
+.opt-row{display:flex; gap:8px;}
+.opt{flex:1; padding:12px 6px; border-radius:12px; border:2px solid #e5d5ae; background:#fff;
+  font-size:15px; font-weight:800; color:var(--ink); text-align:center; line-height:1.25;}
+.opt small{display:block; font-size:11.5px; font-weight:600; color:var(--muted); margin-top:3px;}
+.opt.on{border-color:var(--saffron); background:#fff1de; box-shadow:0 0 0 2px rgba(255,153,51,.35);}
+.backlink{background:none; color:var(--cream); font-size:14px; font-weight:700; text-align:left; padding:4px 2px;}
+
+/* ---------- game ---------- */
+.statusbar{background:var(--card); border-radius:14px; padding:10px 12px; border:1px solid #eadfc2;}
+.statusbar .turn{font-size:17px; font-weight:800; color:var(--indigo); line-height:1.3;}
+.statusbar .hint-line{font-size:13px; color:var(--muted); margin-top:2px; line-height:1.4;}
+.chips{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;}
+.chip{background:#f3ead2; border:1px solid #e0cf9f; border-radius:999px; padding:4px 10px; font-size:12.5px; font-weight:700; color:#5b4a1f;}
+.chip b{color:var(--indigo);}
+.board-wrap{position:relative; width:100%; max-width:440px; margin:0 auto; border-radius:18px; overflow:hidden;
+  border:2px solid var(--gold); box-shadow:0 12px 30px rgba(0,0,0,.5); background:#5a3a1e; touch-action:manipulation;}
+canvas#board{display:block; width:100%; height:auto;}
+.controls{display:flex; gap:8px;}
+.cbtn{flex:1; padding:12px 4px; border-radius:12px; background:var(--card); border:1px solid #e5d5ae;
+  font-size:14px; font-weight:800; color:var(--indigo);}
+.cbtn:active{background:#ffe9c4;}
+.cbtn:disabled{opacity:.45;}
+.legend{display:flex; justify-content:center; gap:16px; color:var(--cream); font-size:13px; opacity:.95;}
+.legend span b{color:var(--gold);}
+
+/* ---------- puzzle list ---------- */
+.puzzle-card{display:flex; gap:12px; align-items:center; background:var(--card); border:1px solid #eadfc2;
+  border-radius:14px; padding:12px; width:100%; text-align:left;}
+.puzzle-card .day{width:46px; height:46px; border-radius:12px; background:var(--indigo); color:var(--gold);
+  display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:800; flex-shrink:0;}
+.puzzle-card .t{flex:1;}
+.puzzle-card .t b{font-size:15px; color:var(--indigo); display:block;}
+.puzzle-card .t span{font-size:12.5px; color:var(--muted);}
+.puzzle-card .done{font-size:20px;}
+.puzzle-card.today{border-color:var(--saffron); box-shadow:0 0 0 2px rgba(255,153,51,.4);}
+
+/* ---------- end screen ---------- */
+.end-card{background:var(--card); border-radius:18px; padding:22px 16px; text-align:center; border:1px solid #eadfc2;}
+.end-card .big-emoji{font-size:54px; line-height:1;}
+.end-card h1{margin:8px 0 4px; font-size:24px; color:var(--indigo);}
+.end-card p{margin:4px 0; color:var(--muted); font-size:14.5px; line-height:1.5;}
+.end-card .coins-big{font-size:20px; font-weight:800; color:#8a5a00; margin:10px 0 2px;}
+.end-card .score-line{font-size:14px; font-weight:700; color:var(--indigo);}
+
+/* ---------- tutorial overlay ---------- */
+#tut-overlay{position:fixed; left:0; right:0; bottom:0; z-index:50; display:flex; justify-content:center;
+  padding:0 12px calc(14px + env(safe-area-inset-bottom)); pointer-events:none;}
+#tut-card{pointer-events:auto; width:100%; max-width:520px; background:var(--card); border-radius:18px;
+  border:2px solid var(--gold); box-shadow:0 -8px 40px rgba(0,0,0,.55); padding:16px;}
+#tut-card h2{margin:0 0 6px; font-size:18px; color:var(--indigo);}
+#tut-card p{margin:0 0 12px; font-size:14.5px; line-height:1.55; color:#3a3355;}
+#tut-dots{display:flex; gap:6px; justify-content:center; margin:0 0 12px;}
+#tut-dots i{width:8px; height:8px; border-radius:50%; background:#d8c49a; display:block;}
+#tut-dots i.on{background:var(--saffron);}
+.tut-btns{display:flex; gap:8px;}
+.tut-btns .bigbtn{margin-top:0; text-align:center;}
+#tut-skip{background:none; color:var(--muted); font-size:13px; font-weight:700; padding:8px;}
+
+/* toast */
+#toast{position:fixed; left:50%; bottom:90px; transform:translateX(-50%) translateY(20px); background:#241F3E;
+  color:var(--cream); border:1px solid var(--gold); padding:10px 16px; border-radius:999px; font-size:14px;
+  font-weight:700; opacity:0; transition:all .25s ease; z-index:60; pointer-events:none; max-width:92vw; text-align:center;}
+#toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+footer{color:rgba(255,246,232,.55); font-size:12px; text-align:center; padding:10px 0 4px;}
+@media (max-width:420px){
+  header .logo small{display:none;}
+  .menu-card h1{font-size:23px;}
+  .bigbtn{font-size:16px;}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🐅 बाघ चाल <small>• BAGH CHAL</small></div>
+  <div class="coins-pill" id="coins-pill" title="Coins">🪙 <span id="coins-num">0</span></div>
+  <button class="hbtn" id="btn-lang" data-testid="btn-lang" aria-label="Language">ने</button>
+  <button class="hbtn" id="btn-sound" data-testid="btn-sound" aria-label="Sound">🔇</button>
+  <button class="hbtn" id="btn-home" data-testid="btn-home" aria-label="Home">⌂</button>
+</header>
+
+<main>
+  <!-- ============ MENU ============ -->
+  <section id="screen-menu" class="screen">
+    <img class="cover" src="cover.png" alt="Bagh Chal — carved wood board with brass tigers and goats">
+    <div class="menu-card">
+      <h1>Bagh Chal <span class="ne">बाघ चाल</span></h1>
+      <p class="sub" data-i18n="menuSub">Four tigers hunt twenty goats on a carved-wood board. Outwit the tigers — or hunt as one. Nepal's classic game of chase and trap.</p>
+      <button class="bigbtn" id="btn-vs-ai" data-testid="btn-vs-ai"><span data-i18n="playVs">▶ Play vs Computer</span><span class="sub2" data-i18n="playVsSub">You choose: hunt as the tigers, or defend as the goats</span></button>
+      <button class="bigbtn secondary" id="btn-pvp" data-testid="btn-pvp"><span data-i18n="passPlay">👥 Pass &amp; Play</span><span class="sub2" data-i18n="passPlaySub">Two players, one phone — tigers vs goats</span></button>
+      <button class="bigbtn secondary" id="btn-puzzles" data-testid="btn-puzzles"><span data-i18n="puzzles">🧩 Daily Puzzle</span><span class="sub2" data-i18n="puzzlesSub">A new trap to solve every day — 7 puzzles, one per weekday</span></button>
+      <button class="bigbtn secondary" id="btn-tutorial" data-testid="btn-tutorial"><span data-i18n="tutorial">📖 Learn to Play</span><span class="sub2" data-i18n="tutorialSub">2-minute interactive lesson — placement, moves, captures, blocking</span></button>
+      <div class="skin-row" role="group" aria-label="Board skin">
+        <button class="skin-btn on" data-skin="classic" data-testid="skin-classic"><span class="dot" style="background:linear-gradient(135deg,#8a5a2b,#5a3a1e)"></span><span data-i18n="skinClassic">Classic Wood</span></button>
+        <button class="skin-btn" data-skin="dashain" data-testid="skin-dashain"><span class="dot" style="background:linear-gradient(135deg,#a83232,#5e1a1a)"></span><span data-i18n="skinDashain">Dashain ❤️</span></button>
+        <button class="skin-btn" data-skin="tihar" data-testid="skin-tihar"><span class="dot" style="background:linear-gradient(135deg,#6a4fd0,#2a1a5e)"></span><span data-i18n="skinTihar">Tihar 🪔</span></button>
+      </div>
+    </div>
+    <div class="greet" id="greet"></div>
+  </section>
+
+  <!-- ============ SETUP (vs computer) ============ -->
+  <section id="screen-setup" class="screen hidden">
+    <button class="backlink" id="btn-setup-back" data-testid="btn-setup-back">← <span data-i18n="back">Back</span></button>
+    <div class="opt-group">
+      <h2 data-i18n="playAs">Play as</h2>
+      <div class="opt-row">
+        <button class="opt on" id="opt-goats" data-testid="opt-goats">🐐 <span data-i18n="goats">Goats</span><small data-i18n="goatsSub">Place 20, then trap the tigers</small></button>
+        <button class="opt" id="opt-tigers" data-testid="opt-tigers">🐅 <span data-i18n="tigers">Tigers</span><small data-i18n="tigersSub">Hunt — capture 5 goats to win</small></button>
+      </div>
+    </div>
+    <div class="opt-group">
+      <h2 data-i18n="difficulty">Difficulty</h2>
+      <div class="opt-row">
+        <button class="opt on" data-diff="easy" data-testid="diff-easy"><span data-i18n="easy">Easy</span><small data-i18n="easySub">Learns with you</small></button>
+        <button class="opt" data-diff="medium" data-testid="diff-medium"><span data-i18n="medium">Medium</span><small data-i18n="medSub">A fair fight</small></button>
+        <button class="opt" data-diff="hard" data-testid="diff-hard"><span data-i18n="hard">Hard</span><small data-i18n="hardSub">No mercy</small></button>
+      </div>
+    </div>
+    <button class="bigbtn" id="btn-start-ai" data-testid="btn-start-ai" style="text-align:center"><span data-i18n="startGame">▶ Start Game</span></button>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" class="screen hidden">
+    <div class="statusbar">
+      <div class="turn" id="status-turn" data-testid="status-turn">—</div>
+      <div class="hint-line" id="status-hint" data-testid="status-hint">—</div>
+      <div class="chips">
+        <span class="chip"><span data-i18n="placed">Placed</span>: <b id="chip-placed">0/20</b></span>
+        <span class="chip">🐅 <span data-i18n="captured">Captured</span>: <b id="chip-captured">0/5</b></span>
+        <span class="chip"><span data-i18n="moves">Moves</span>: <b id="chip-moves">0</b></span>
+        <span class="chip" id="chip-mode">—</span>
+      </div>
+    </div>
+    <div class="board-wrap"><canvas id="board" data-testid="board" width="800" height="800"></canvas></div>
+    <div class="legend"><span>🐅 <b data-i18n="tigers">Tigers</b> ×4</span><span>🐐 <b data-i18n="goats">Goats</b> ×20</span><span>🎯 <b data-i18n="goal5">5 captures win</b></span></div>
+    <div class="controls">
+      <button class="cbtn" id="btn-hint" data-testid="btn-hint">💡 <span data-i18n="hint">Hint</span></button>
+      <button class="cbtn" id="btn-undo" data-testid="btn-undo">↩ <span data-i18n="undo">Undo</span></button>
+      <button class="cbtn" id="btn-restart" data-testid="btn-restart">🔄 <span data-i18n="restart">Restart</span></button>
+      <button class="cbtn" id="btn-quit" data-testid="btn-quit">✕ <span data-i18n="quit">Quit</span></button>
+    </div>
+  </section>
+
+  <!-- ============ PUZZLES ============ -->
+  <section id="screen-puzzles" class="screen hidden">
+    <button class="backlink" id="btn-puzzles-back" data-testid="btn-puzzles-back">← <span data-i18n="back">Back</span></button>
+    <div class="opt-group">
+      <h2 data-i18n="puzzleTitle">Daily Puzzles — one per weekday</h2>
+      <p style="margin:0 0 10px; font-size:13.5px; color:var(--muted); line-height:1.5" data-i18n="puzzleIntro">Solve today's puzzle to earn 10 coins. Each puzzle has a known solution — find the winning line in the given number of moves.</p>
+      <div id="puzzle-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </section>
+
+  <!-- ============ END ============ -->
+  <section id="screen-end" class="screen hidden">
+    <div class="end-card">
+      <div class="big-emoji" id="end-emoji">🏆</div>
+      <h1 id="end-title" data-testid="end-title">You win!</h1>
+      <p id="end-detail" data-testid="end-detail">—</p>
+      <div class="coins-big" id="end-coins" data-testid="end-coins">🪙 +20 coins</div>
+      <div class="score-line" id="end-score" data-testid="end-score">—</div>
+      <button class="bigbtn" id="btn-again" data-testid="btn-again" style="text-align:center"><span data-i18n="playAgain">↻ Play Again</span></button>
+      <button class="bigbtn secondary" id="btn-end-menu" data-testid="btn-end-menu" style="text-align:center"><span data-i18n="menu">Menu</span></button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ TUTORIAL OVERLAY ============ -->
+<div id="tut-overlay" class="hidden">
+  <div id="tut-card">
+    <h2 id="tut-title">—</h2>
+    <p id="tut-body">—</p>
+    <div id="tut-dots"></div>
+    <div class="tut-btns">
+      <button class="bigbtn secondary" id="tut-back" data-testid="tut-back" style="text-align:center">← <span data-i18n="back">Back</span></button>
+      <button class="bigbtn" id="tut-next" data-testid="tut-next" style="text-align:center"><span data-i18n="next">Next →</span></button>
+    </div>
+    <div style="text-align:center;"><button id="tut-skip" data-testid="tut-skip"><span data-i18n="skipTut">Skip tutorial</span></button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<footer>Bagh Chal • बाघ चाल — Nepal Games Hub • <span data-i18n="foot">A traditional game of Nepal</span></footer>
+<script>
+"use strict";
+/* =====================================================================
+   BAGH CHAL — बाघ चाल
+   4 tigers vs 20 goats on the 25-point board. Hand-built, no deps.
+   Board indices 0..24, row = i/5, col = i%5. Diagonal lines exist only
+   from points where (row+col) is even (the classic board).
+   ===================================================================== */
+const GAME_ID = 'bagh-chal';
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+/* ---------------- i18n ---------------- */
+const I18N = {
+en:{
+  menuSub:"Four tigers hunt twenty goats on a carved-wood board. Outwit the tigers — or hunt as one. Nepal's classic game of chase and trap.",
+  playVs:"▶ Play vs Computer", playVsSub:"You choose: hunt as the tigers, or defend as the goats",
+  passPlay:"👥 Pass & Play", passPlaySub:"Two players, one phone — tigers vs goats",
+  puzzles:"🧩 Daily Puzzle", puzzlesSub:"A new trap to solve every day — 7 puzzles, one per weekday",
+  tutorial:"📖 Learn to Play", tutorialSub:"2-minute interactive lesson — placement, moves, captures, blocking",
+  skinClassic:"Classic Wood", skinDashain:"Dashain ❤️", skinTihar:"Tihar 🪔",
+  back:"Back", playAs:"Play as", goats:"Goats", goatsSub:"Place 20, then trap the tigers",
+  tigers:"Tigers", tigersSub:"Hunt — capture 5 goats to win",
+  difficulty:"Difficulty", easy:"Easy", easySub:"Learns with you", medium:"Medium", medSub:"A fair fight",
+  hard:"Hard", hardSub:"No mercy", startGame:"▶ Start Game",
+  placed:"Placed", captured:"Captured", moves:"Moves", goal5:"5 captures win",
+  hint:"Hint", undo:"Undo", restart:"Restart", quit:"Quit",
+  puzzleTitle:"Daily Puzzles — one per weekday",
+  puzzleIntro:"Solve today's puzzle to earn 10 coins. Each puzzle has a known solution — find the winning line in the given number of moves.",
+  playAgain:"↻ Play Again", menu:"Menu", next:"Next →", skipTut:"Skip tutorial",
+  foot:"A traditional game of Nepal",
+  yourTurnGoats:"Your turn — place a goat", yourTurnGoatsMove:"Your turn — move a goat",
+  yourTurnTigers:"Your turn — move a tiger", aiThinking:"Computer is thinking…",
+  tigersTurn:"Tigers to move", goatsTurn:"Goats to move", goatsPlace:"Goats to place",
+  tapEmpty:"Tap any glowing point to place a goat.",
+  tapPiece:"Tap one of your pieces, then tap a glowing point to move.",
+  tapPieceTiger:"Tap a tiger, then tap a glowing point — jump over a goat to capture it!",
+  placePhase:"Placement phase — goats enter the board one by one.",
+  movePhase:"Movement phase — both sides slide along the lines.",
+  vsComputer:"vs Computer", passPlayMode:"Pass & Play", puzzleMode:"Puzzle", tutorialMode:"Lesson",
+  youWin:"You win! 🎉", youLose:"You lose", tigersWin:"Tigers win!", goatsWin:"Goats win!",
+  winCapture:"The tigers captured 5 goats.",
+  winBlock:"All tigers are blocked — the goats win!",
+  winCaptureYou:"You captured 5 goats in {m} moves.",
+  winBlockYou:"You blocked every tiger in {m} moves!",
+  loseCapture:"The tigers captured 5 of your goats.",
+  loseBlock:"Your tigers are all blocked — the goats win.",
+  pvpTigersWin:"Tigers captured 5 goats and win the game!",
+  pvpGoatsWin:"Goats blocked every tiger and win the game!",
+  coinsEarned:"🪙 +{n} coins earned!", noCoins:"No coins this time — try again!",
+  scoreLine:"Score: {s}  •  {d}",
+  puzzleSolved:"Puzzle solved! 🎉", puzzleSolvedDetail:"You found the winning line in {m} move(s) — par was {p}.",
+  puzzleFailed:"Not quite — the winning line slipped away.",
+  puzzleFailedDetail:"You used {m} moves (par {p}). Study the board and try again!",
+  puzzleGoal:"Goal: {g}", goalCapture1:"capture a goat in 1 move", goalCapture2:"capture 2 goats in 2 moves",
+  goalCapture3:"capture 3 goats in 3 moves", goalBlockCap:"leave the tigers with no capture in 1 move",
+  goalTrap:"trap a tiger (no moves left) in 1 move",
+  tryAgain:"Try again", solved:"Solved ✓", today:"TODAY",
+  hintPlaced:"Hint: place a goat on the glowing point.",
+  hintMoved:"Hint: move the glowing piece.",
+  noHint:"No hint right now.", undoDone:"Move undone.", cantUndo:"Nothing to undo.",
+  notYourTurn:"Wait for the computer.", tapOwn:"Tap one of your own pieces first.",
+  illegal:"That move is not allowed — follow the lines.",
+  captureCheer:"Captured! 🐅", blockedCheer:"Blocked! 🐐",
+  greet:"Namaste, {n}! Ready for a game?",
+  vsEasy:"vs Computer • Easy", vsMed:"vs Computer • Medium", vsHard:"vs Computer • Hard",
+  mateIn:"Mate in {n}", sideTigers:"Play as Tigers", sideGoats:"Play as Goats",
+  exitToast:"Back to the hub…",
+},
+ne:{
+  menuSub:"चार बाघले बीस बाख्रालाई काठको बोर्डमा लखेट्छन्। बाघलाई छल्नुहोस् — वा बाघ बनेर सिकार गर्नुहोस्। नेपालको प्रसिद्ध चाल र जालको खेल।",
+  playVs:"▶ कम्प्युटरसँग खेल्नुहोस्", playVsSub:"तपाईं छान्नुहोस्: बाघ बनेर सिकार गर्ने, वा बाख्रा बनेर रक्षा गर्ने",
+  passPlay:"👥 साथीसँग खेल्नुहोस्", passPlaySub:"दुई खेलाडी, एउटै फोन — बाघ विरुद्ध बाख्रा",
+  puzzles:"🧩 दैनिक पहेली", puzzlesSub:"हरेक दिन नयाँ जाल — हप्ताको हरेक दिन एउटा पहेली",
+  tutorial:"📖 खेल्न सिक्नुहोस्", tutorialSub:"२ मिनेटको अन्तरक्रियात्मक पाठ — राख्ने, हिँड्ने, समात्ने, रोक्ने",
+  skinClassic:"क्लासिक काठ", skinDashain:"दशैं ❤️", skinTihar:"तिहार 🪔",
+  back:"फर्कनुहोस्", playAs:"तपाईं खेल्नुहोस्", goats:"बाख्रा", goatsSub:"२० वटा राख्नुहोस्, अनि बाघलाई थुन्नुहोस्",
+  tigers:"बाघ", tigersSub:"सिकार गर्नुहोस् — जित्न ५ बाख्रा समात्नुहोस्",
+  difficulty:"कठिनाइ", easy:"सजिलो", easySub:"तपाईंसँगै सिक्छ", medium:"मध्यम", medSub:"बराबरीको भिडन्त",
+  hard:"कठिन", hardSub:"कुनै दया छैन", startGame:"▶ खेल सुरु गर्नुहोस्",
+  placed:"राखियो", captured:"समातियो", moves:"चाल", goal5:"५ समात्दा जित",
+  hint:"सङ्केत", undo:"फिर्ता", restart:"फेरि सुरु", quit:"छोड्नुहोस्",
+  puzzleTitle:"दैनिक पहेलीहरू — हप्ताको हरेक दिन एउटा",
+  puzzleIntro:"आजको पहेली समाधान गरेर १० सिक्का कमाउनुहोस्। हरेक पहेलीको निश्चित समाधान छ — तोकिएको चालमा जित्ने बाटो खोज्नुहोस्।",
+  playAgain:"↻ फेरि खेल्नुहोस्", menu:"मेनु", next:"अर्को →", skipTut:"पाठ छोड्नुहोस्",
+  foot:"नेपालको परम्परागत खेल",
+  yourTurnGoats:"तपाईंको पालो — बाख्रा राख्नुहोस्", yourTurnGoatsMove:"तपाईंको पालो — बाख्रा सार्नुहोस्",
+  yourTurnTigers:"तपाईंको पालो — बाघ सार्नुहोस्", aiThinking:"कम्प्युटर सोच्दैछ…",
+  tigersTurn:"बाघको पालो", goatsTurn:"बाख्राको पालो", goatsPlace:"बाख्रा राख्ने पालो",
+  tapEmpty:"चम्किरहेको कुनै पनि ठाउँमा ट्याप गरेर बाख्रा राख्नुहोस्।",
+  tapPiece:"आफ्नो एउटा गोटी ट्याप गर्नुहोस्, अनि चम्किरहेको ठाउँमा ट्याप गरेर सार्नुहोस्।",
+  tapPieceTiger:"बाघ ट्याप गर्नुहोस्, अनि चम्किरहेको ठाउँमा ट्याप गर्नुहोस् — बाख्रामाथिबाट उफ्रेर समात्नुहोस्!",
+  placePhase:"राख्ने चरण — बाख्राहरू एक-एक गरेर बोर्डमा आउँछन्।",
+  movePhase:"हिँड्ने चरण — दुवै पक्ष रेखामा सारिन्छन्।",
+  vsComputer:"कम्प्युटरसँग", passPlayMode:"साथीसँग", puzzleMode:"पहेली", tutorialMode:"पाठ",
+  youWin:"तपाईंले जित्नुभयो! 🎉", youLose:"तपाईं हार्नुभयो", tigersWin:"बाघले जित्यो!", goatsWin:"बाख्राले जित्यो!",
+  winCapture:"बाघले ५ वटा बाख्रा समात्यो।",
+  winBlock:"सबै बाघ थुनिए — बाख्राले जित्यो!",
+  winCaptureYou:"तपाईंले {m} चालमा ५ वटा बाख्रा समात्नुभयो।",
+  winBlockYou:"तपाईंले {m} चालमा सबै बाघ थुन्नुभयो!",
+  loseCapture:"बाघले तपाईंका ५ वटा बाख्रा समात्यो।",
+  loseBlock:"तपाईंका बाघहरू सबै थुनिए — बाख्राले जित्यो।",
+  pvpTigersWin:"बाघले ५ बाख्रा समातेर खेल जित्यो!",
+  pvpGoatsWin:"बाख्राले सबै बाघ थुनेर खेल जित्यो!",
+  coinsEarned:"🪙 +{n} सिक्का पाउनुभयो!", noCoins:"यसपालि सिक्का छैन — फेरि प्रयास गर्नुहोस्!",
+  scoreLine:"स्कोर: {s}  •  {d}",
+  puzzleSolved:"पहेली समाधान भयो! 🎉", puzzleSolvedDetail:"तपाईंले {m} चालमा जित्ने बाटो भेट्टाउनुभयो — तोकिएको {p} थियो।",
+  puzzleFailed:"अलि पुगेन — जित्ने बाटो छुट्यो।",
+  puzzleFailedDetail:"तपाईंले {m} चाल प्रयोग गर्नुभयो (तोकिएको {p})। बोर्ड हेरेर फेरि प्रयास गर्नुहोस्!",
+  puzzleGoal:"लक्ष्य: {g}", goalCapture1:"१ चालमा एउटा बाख्रा समात्नुहोस्", goalCapture2:"२ चालमा २ बाख्रा समात्नुहोस्",
+  goalCapture3:"३ चालमा ३ बाख्रा समात्नुहोस्", goalBlockCap:"१ चालमा बाघको समात्ने बाटो बन्द गर्नुहोस्",
+  goalTrap:"१ चालमा एउटा बाघ थुन्नुहोस् (कुनै चाल नबाँकी)",
+  tryAgain:"फेरि प्रयास गर्नुहोस्", solved:"समाधान भयो ✓", today:"आज",
+  hintPlaced:"सङ्केत: चम्किरहेको ठाउँमा बाख्रा राख्नुहोस्।",
+  hintMoved:"सङ्केत: चम्किरहेको गोटी सार्नुहोस्।",
+  noHint:"अहिले सङ्केत छैन।", undoDone:"चाल फिर्ता भयो।", cantUndo:"फिर्ता गर्ने केही छैन।",
+  notYourTurn:"कम्प्युटरको पालो पर्खनुहोस्।", tapOwn:"पहिले आफ्नो गोटी ट्याप गर्नुहोस्।",
+  illegal:"त्यो चाल मिल्दैन — रेखा अनुसार हिँड्नुहोस्।",
+  captureCheer:"समातियो! 🐅", blockedCheer:"थुनियो! 🐐",
+  greet:"नमस्ते, {n}! खेल्न तयार हुनुहुन्छ?",
+  vsEasy:"कम्प्युटरसँग • सजिलो", vsMed:"कम्प्युटरसँग • मध्यम", vsHard:"कम्प्युटरसँग • कठिन",
+  mateIn:"{n} चालमा जित", sideTigers:"बाघ बनेर खेल्नुहोस्", sideGoats:"बाख्रा बनेर खेल्नुहोस्",
+  exitToast:"हबमा फर्कँदै…",
+}};
+let lang = 'en';
+function t(key, vars){
+  let s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  if(vars) for(const k in vars) s = s.replace('{'+k+'}', vars[k]);
+  return s;
+}
+function applyI18n(){
+  $$('[data-i18n]').forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  $('#btn-lang').textContent = lang==='en' ? 'ने' : 'EN';
+  document.documentElement.lang = lang==='ne' ? 'ne' : 'en';
+  renderGreet(); updateStatus(); renderPuzzleList(); updateCoinsUI();
+  if(tut.active) renderTutStep();
+}
+
+/* ---------------- board geometry / rules ---------------- */
+const RC = i => [Math.floor(i/5), i%5];
+const IDX = (r,c) => r*5+c;
+const ADJ = [];
+for(let i=0;i<25;i++){
+  const [r,c]=RC(i); const list=[];
+  const tryAdd=(rr,cc)=>{ if(rr>=0&&rr<5&&cc>=0&&cc<5) list.push(IDX(rr,cc)); };
+  tryAdd(r-1,c); tryAdd(r+1,c); tryAdd(r,c-1); tryAdd(r,c+1);
+  if((r+c)%2===0){ tryAdd(r-1,c-1); tryAdd(r-1,c+1); tryAdd(r+1,c-1); tryAdd(r+1,c+1); }
+  ADJ.push(list);
+}
+/* captures: from tiger i over goat j to landing k */
+function tigerCapturesFrom(board, i){
+  const out=[]; const [r,c]=RC(i);
+  for(const j of ADJ[i]){
+    if(board[j]!=='G') continue;
+    const [rj,cj]=RC(j); const dr=rj-r, dc=cj-c;
+    const lk=IDX(rj+dr, cj+dc);
+    if(rj+dr<0||rj+dr>4||cj+dc<0||cj+dc>4) continue;
+    if(board[lk]!==null) continue;
+    if(!ADJ[j].includes(lk)) continue;
+    out.push({from:i, to:lk, captured:j});
+  }
+  return out;
+}
+function legalMoves(board, side, phase){
+  const moves=[];
+  if(side==='G' && phase==='place'){
+    for(let i=0;i<25;i++) if(board[i]===null) moves.push({from:-1,to:i,captured:null});
+    return moves;
+  }
+  for(let i=0;i<25;i++){
+    if(board[i]!==side) continue;
+    for(const j of ADJ[i]) if(board[j]===null) moves.push({from:i,to:j,captured:null});
+    if(side==='T') moves.push(...tigerCapturesFrom(board,i));
+  }
+  return moves;
+}
+function tigerHasMoves(board){
+  return legalMoves(board,'T','move').length>0;
+}
+function tigerCapturesExist(board){
+  for(let i=0;i<25;i++) if(board[i]==='T' && tigerCapturesFrom(board,i).length) return true;
+  return false;
+}
+function endStatus(board, captured, phase){
+  if(captured>=5) return {over:true, winner:'T', reason:'capture'};
+  if(!tigerHasMoves(board)) return {over:true, winner:'G', reason:'blocked'};
+  return {over:false};
+}
+function applyMove(board, m){
+  const b = board.slice();
+  if(m.from===-1){ b[m.to]='G'; }
+  else{
+    b[m.to]=b[m.from]; b[m.from]=null;
+    if(m.captured!=null) b[m.captured]=null;
+  }
+  return b;
+}
+function countPieces(board, side){ let n=0; for(const v of board) if(v===side) n++; return n; }
+
+/* ---------------- puzzles (one per weekday, 0=Sun) ---------------- */
+const PUZZLES = [
+ {day:0, side:'T', goal:'capture', goalN:1, par:1, captured:0,
+  title:{en:"Tiger's Feast", ne:"बाघको भोज"}, desc:{en:"The centre tiger smells blood.", ne:"बीचको बाघलाई रगतको गन्ध आयो।"},
+  tigers:[0,4,12,20,24], goats:[7,11,13,17,6,8,16,18,1,3,21,23],
+  solution:[{from:12,to:2}], replies:[]},
+ {day:1, side:'G', goal:'blockCaptures', goalN:0, par:1, captured:0,
+  title:{en:"Goat Wall", ne:"बाख्राको पर्खाल"}, desc:{en:"Three tigers are ready to pounce. Shut every door.", ne:"तीन बाघ झम्टिन तयार छन्। हरेक ढोका बन्द गर्नुहोस्।"},
+  tigers:[0,4,12,20,24], goats:[1,3,5,6,7,8,9,11,13,15,16,17,18,19,21,22,23,10,14],
+  solution:[{from:1,to:2}], replies:[]},
+ {day:2, side:'T', goal:'capture', goalN:2, par:2, captured:0,
+  title:{en:"Double Feast", ne:"दोहोरो भोज"}, desc:{en:"Two goats, two jumps. Chain them.", ne:"दुई बाख्रा, दुई उफ्राइ। जोड्नुहोस्।"},
+  tigers:[12,20,24,10], goats:[1,7,13,17,3,5,9,11,15,19,21,23,6,8,16,18,22,14],
+  solution:[{from:12,to:2},{from:2,to:0}], replies:[{from:11,to:12}]},
+ {day:3, side:'G', goal:'trap', goalN:0, par:1, captured:0,
+  title:{en:"The Trap", ne:"जाल"}, desc:{en:"One tiger, one empty corner. Close it.", ne:"एउटा बाघ, एउटा खाली कुनो। बन्द गर्नुहोस्।"},
+  tigers:[0,12,20,24], goats:[1,2,3,5,7,8,9,10,11,13,14,15,16,17,18,19,21,22,23],
+  solution:[{from:7,to:6}], replies:[]},
+ {day:4, side:'T', goal:'capture', goalN:2, par:2, captured:0,
+  title:{en:"Diagonal Feast", ne:"तेर्सो भोज"}, desc:{en:"Strike along the diagonal, twice.", ne:"तेर्सो रेखामा दुई पटक आक्रमण गर्नुहोस्।"},
+  tigers:[0,6,20,24], goats:[1,2,3,4,5,7,9,10,11,13,14,15,16,17,19,21,22,23],
+  solution:[{from:6,to:8},{from:8,to:18}], replies:[{from:11,to:12}]},
+ {day:5, side:'G', goal:'blockCaptures', goalN:0, par:1, captured:0,
+  title:{en:"Goat Wall II", ne:"बाख्राको पर्खाल २"}, desc:{en:"A single jump threatens. Step into its path.", ne:"एउटा उफ्राइले धम्की दिइरहेको छ। त्यसको बाटोमा उभिनुहोस्।"},
+  tigers:[0,4,12,20,24], goats:[1,2,3,6,7,8,9,11,13,14,16,17,18,19,21,22,23],
+  solution:[{from:11,to:10}], replies:[]},
+ {day:6, side:'T', goal:'capture', goalN:3, par:3, captured:0,
+  title:{en:"Grand Feast", ne:"महाभोज"}, desc:{en:"Three jumps, three goats. The long hunt.", ne:"तीन उफ्राइ, तीन बाख्रा। लामो सिकार।"},
+  tigers:[12,20,24,10], goats:[1,3,6,7,8,9,11,13,15,16,17,19,21,22,23],
+  solution:[{from:12,to:2},{from:2,to:4},{from:4,to:14}], replies:[{from:11,to:12},{from:17,to:18}]},
+];
+const WEEKDAYS = {
+  en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+  ne:['आइतबार','सोमबार','मंगलबार','बुधबार','बिहीबार','शुक्रबार','शनिबार']};
+function puzzleGoalText(p){
+  if(p.goal==='capture') return t('goalCapture'+p.goalN);
+  if(p.goal==='blockCaptures') return t('goalBlockCap');
+  return t('goalTrap');
+}
+function puzzleSolved(){
+  return localStorage.getItem('ngh_puzzle_bagh-chal_'+G.puzzle.day)==='1';
+}
+
+/* ---------------- AI: hand-written evaluation + alpha-beta ---------------- */
+const DIFF = {
+  easy:   {depth:1, blunder:0.35, noise:26},
+  medium: {depth:2, blunder:0.10, noise:8},
+  hard:   {depth:3, blunder:0.00, noise:0},
+};
+let aiDeadline = 0, aiNodes = 0;
+function evaluate(board, captured){
+  let s = captured*120;
+  const tm = legalMoves(board,'T','move');
+  const gm = legalMoves(board,'G','move');
+  s += tm.length*6 - gm.length*0.4;
+  let caps=0; for(const m of tm) if(m.captured!=null) caps++;
+  s += caps*30;
+  // tigers with no moves are nearly dead
+  for(let i=0;i<25;i++) if(board[i]==='T'){
+    const [r,c]=RC(i);
+    if(i===12) s+=14; else if((r===1||r===3)&&(c===1||c===3)) s+=7;
+    else if((r+c)%2===0) s+=3;
+    if(legalMoves(board,'T','move').some(m=>m.from===i)) s+=2; else s-=60;
+  }
+  for(let i=0;i<25;i++) if(board[i]==='G'){
+    if(i===12) s-=8;
+    // goats hugging a tiger that can jump them are in danger (already in caps)
+  }
+  // goats that are currently capturable cost the goats
+  return s;
+}
+/* cheap heuristic to order / prune goat moves */
+function moveHeuristic(board, m, side, captured){
+  let h = 0;
+  const [r,c]=RC(m.to);
+  if(m.captured!=null) h += 1000;
+  if(side==='G'){
+    if(m.to===12) h+=6;
+    // block a tiger capture landing?
+    for(let i=0;i<25;i++) if(board[i]==='T'){
+      for(const cap of tigerCapturesFrom(board,i)) if(cap.to===m.to) h+=40;
+    }
+    // don't step into a capturable spot: after the move, can a tiger jump this goat?
+    const b2 = applyMove(board,m);
+    for(let i=0;i<25;i++) if(b2[i]==='T'){
+      for(const cap of tigerCapturesFrom(b2,i)) if(cap.captured===m.to) h-=25;
+    }
+    if((r+c)%2===0) h+=2;
+  }else{
+    if(m.to===12) h+=10;
+    if(m.captured!=null) h+=500;
+  }
+  return h;
+}
+function candidateMoves(board, side, phase, limit){
+  let ms = legalMoves(board, side, phase);
+  if(side==='G' && phase==='move' && ms.length>limit){
+    ms = ms.map(m=>({m,h:moveHeuristic(board,m,side,0)}))
+           .sort((a,b)=>b.h-a.h).slice(0,limit).map(x=>x.m);
+  }
+  if(side==='G' && phase==='place' && ms.length>limit){
+    ms = ms.map(m=>({m,h:moveHeuristic(board,m,side,0)}))
+           .sort((a,b)=>b.h-a.h).slice(0,limit).map(x=>x.m);
+  }
+  return ms;
+}
+function minimax(board, captured, depth, side, phase, goatsPlaced, alpha, beta){
+  aiNodes++;
+  if((aiNodes&511)===0 && Date.now()>aiDeadline) throw 'timeout';
+  const end = endStatus(board, captured, phase);
+  if(end.over) return end.winner==='T' ? 10000+depth : -10000-depth;
+  if(depth===0) return evaluate(board, captured);
+  const ms = candidateMoves(board, side, phase, side==='G'?12:99);
+  if(ms.length===0) return side==='T' ? -10000-depth : 10000+depth;
+  if(side==='T'){
+    let best=-Infinity;
+    for(const m of ms){
+      const b2=applyMove(board,m);
+      const c2=captured+(m.captured!=null?1:0);
+      const np = phase==='place' ? (m.from===-1 ? 'move':'place') : phase;
+      const gp = goatsPlaced+(m.from===-1?1:0);
+      const ph2 = (phase==='place' && gp>=20) ? 'move' : np;
+      const v=minimax(b2,c2,depth-1,'G',ph2,gp,alpha,beta);
+      if(v>best) best=v; if(best>alpha) alpha=best;
+      if(alpha>=beta) break;
+    }
+    return best;
+  }else{
+    let best=Infinity;
+    for(const m of ms){
+      const b2=applyMove(board,m);
+      const c2=captured+(m.captured!=null?1:0);
+      const gp = goatsPlaced+(m.from===-1?1:0);
+      const ph2 = (phase==='place' && gp>=20) ? 'move' : phase;
+      const v=minimax(b2,c2,depth-1,'T',ph2,gp,alpha,beta);
+      if(v<best) best=v; if(best<beta) beta=best;
+      if(alpha>=beta) break;
+    }
+    return best;
+  }
+}
+function aiChooseMove(board, side, phase, goatsPlaced, captured, diffName){
+  const cfg = DIFF[diffName]||DIFF.medium;
+  const all = legalMoves(board, side, phase);
+  if(!all.length) return null;
+  if(Math.random()<cfg.blunder) return all[Math.floor(Math.random()*all.length)];
+  aiDeadline = Date.now()+1500; aiNodes=0;
+  let best=null, bestVal = side==='T'?-Infinity:Infinity;
+  const ordered = all.map(m=>({m,h:moveHeuristic(board,m,side,captured)}))
+                     .sort((a,b)=>b.h-a.h);
+  try{
+    for(const {m} of ordered){
+      const b2=applyMove(board,m);
+      const c2=captured+(m.captured!=null?1:0);
+      const gp = goatsPlaced+(m.from===-1?1:0);
+      const ph2 = (phase==='place' && gp>=20) ? 'move' : phase;
+      const next = side==='T'?'G':'T';
+      let v = minimax(b2,c2,cfg.depth-1,next,ph2,gp,-Infinity,Infinity);
+      v += (Math.random()*2-1)*cfg.noise;
+      if(side==='T' ? v>bestVal : v<bestVal){ bestVal=v; best=m; }
+    }
+  }catch(e){ /* timeout: keep best so far */ }
+  return best || ordered[0].m;
+}
+
+/* ---------------- game state ---------------- */
+let G = null;             // current game state
+let selected = null;      // selected point index
+let legalCache = [];      // legal destinations for selection
+let anim = null;          // {piece, from, to, start, dur, capturedPt, capturedPiece}
+let particles = [];
+let hintMark = null;      // {from,to,until}
+let lastMove = null;
+let history = [];
+let skin = localStorage.getItem('ngh_bagh_skin') || 'classic';
+let muted = localStorage.getItem('ngh_bagh_muted') !== '0'; // sound OFF by default
+let coinsLocal = parseInt(localStorage.getItem('ngh_coins')||'0',10)||0;
+let profile = {nickname:'Guest', avatar:'lotus'};
+let screen = 'menu';
+
+const SKINS = {
+  classic:{wood1:'#8a5a2b', wood2:'#5a3a1e', wood3:'#7a4a22', frame:'#3d2412', line:'#2a1708', lineHi:'#e8c37a', glow:'#FF9933', deco:'#D4AF37'},
+  dashain:{wood1:'#9a4a30', wood2:'#5e1f16', wood3:'#7e3520', frame:'#3d0f0a', line:'#2a0d06', lineHi:'#ffd27a', glow:'#FF9933', deco:'#FFD700'},
+  tihar:{wood1:'#6a4a8a', wood2:'#3a2358', wood3:'#543a72', frame:'#1d1038', line:'#150a2e', lineHi:'#ffe08a', glow:'#FFB300', deco:'#FF9933'},
+};
+
+function freshState(mode, opts){
+  const board = Array(25).fill(null);
+  board[0]='T'; board[4]='T'; board[20]='T'; board[24]='T';
+  return {
+    mode, board, turn:'G', phase:'place', goatsPlaced:0, captured:0,
+    moves:0, over:false, winner:null, reason:null,
+    humanSide: opts.humanSide||'G', difficulty: opts.difficulty||'medium',
+    puzzle: opts.puzzle||null, playerMoves:0, coinsAwarded:false, scoreSent:false,
+  };
+}
+function snapshot(){
+  return JSON.stringify({board:G.board, turn:G.turn, phase:G.phase, goatsPlaced:G.goatsPlaced,
+    captured:G.captured, moves:G.moves, playerMoves:G.playerMoves});
+}
+function restore(snap){
+  const s=JSON.parse(snap);
+  G.board=s.board; G.turn=s.turn; G.phase=s.phase; G.goatsPlaced=s.goatsPlaced;
+  G.captured=s.captured; G.moves=s.moves; G.playerMoves=s.playerMoves;
+  G.over=false; G.winner=null; G.reason=null;
+}
+
+/* ---------------- sound (Web Audio, off by default) ---------------- */
+let actx=null;
+function tone(freq, dur, type, vol, when){
+  if(muted) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    const t0=actx.currentTime+(when||0);
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(vol||0.12, t0+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t0); o.stop(t0+dur+0.05);
+  }catch(e){}
+}
+const sfx = {
+  place(){ tone(520,.12,'triangle',.10); },
+  move(){ tone(340,.09,'sine',.09); },
+  select(){ tone(760,.06,'sine',.06); },
+  capture(){ tone(150,.25,'sawtooth',.10); tone(880,.3,'sine',.08,.05); },
+  win(){ [523,659,784,1046].forEach((f,i)=>tone(f,.28,'triangle',.11,i*.13)); },
+  lose(){ [392,330,262].forEach((f,i)=>tone(f,.3,'sine',.09,i*.15)); },
+  error(){ tone(140,.15,'square',.06); },
+  solve(){ [659,784,988,1318].forEach((f,i)=>tone(f,.25,'triangle',.10,i*.11)); },
+};
+
+/* ---------------- hub bridge ---------------- */
+function sendToShell(msg){
+  try{ window.parent.postMessage(Object.assign({ngh:true, game:GAME_ID}, msg), '*'); }
+  catch(e){}
+}
+function awardCoins(n, reason){
+  sendToShell({type:'coins', amount:n, reason});
+  if(window.self===window.top){ coinsLocal+=n; localStorage.setItem('ngh_coins', String(coinsLocal)); }
+  updateCoinsUI();
+}
+function submitScore(score, meta){
+  sendToShell({type:'score', score, meta});
+  if(window.self===window.top){
+    try{
+      const k='ngh_scores_'+GAME_ID;
+      const arr=JSON.parse(localStorage.getItem(k)||'[]');
+      arr.push({nickname:profile.nickname, score, meta, date:new Date().toISOString()});
+      localStorage.setItem(k, JSON.stringify(arr));
+    }catch(e){}
+  }
+}
+window.addEventListener('message', e=>{
+  const d=e.data||{}; if(!d.ngh) return;
+  if(d.type==='lang' && (d.lang==='en'||d.lang==='ne')){ lang=d.lang; applyI18n(); }
+  if(d.type==='profile' && d.nickname){ profile={nickname:d.nickname, avatar:d.avatar||'lotus', coins:d.coins}; renderGreet(); if(typeof d.coins==='number'){ coinsLocal=d.coins; updateCoinsUI(); } }
+});
+function updateCoinsUI(){ $('#coins-num').textContent = coinsLocal; }
+function renderGreet(){ $('#greet').textContent = t('greet',{n:profile.nickname}); }
+function toast(msg){
+  const el=$('#toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+/* ---------------- canvas rendering ---------------- */
+const canvas = $('#board'), ctx = canvas.getContext('2d');
+let CW = 800; // backing size; CSS scales it
+function geom(){
+  const w = canvas.clientWidth || 360;
+  const pad = w*0.10, cell = (w-2*pad)/4;
+  return {w, pad, cell};
+}
+function ptXY(i, g){
+  const [r,c]=RC(i);
+  return {x:g.pad+c*g.cell, y:g.pad+r*g.cell};
+}
+function resizeCanvas(){
+  const w = canvas.clientWidth||360, dpr = Math.min(window.devicePixelRatio||1, 2);
+  canvas.width = Math.round(w*dpr); canvas.height = Math.round(w*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  CW = w;
+}
+window.addEventListener('resize', ()=>{ if(screen==='game') { resizeCanvas(); } });
+
+/* seeded grain so the wood looks the same every load */
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let x=Math.imul(a^a>>>15,1|a); x=x+Math.imul(x^x>>>7,61|x)^x; return ((x^x>>>14)>>>0)/4294967296; }; }
+const grainRand = mulberry32(20261130);
+
+function drawBoard(now){
+  const g=geom(), sk=SKINS[skin], w=g.w;
+  ctx.clearRect(0,0,w,w);
+  // wood panel
+  const grad=ctx.createLinearGradient(0,0,w,w);
+  grad.addColorStop(0,sk.wood1); grad.addColorStop(.5,sk.wood2); grad.addColorStop(1,sk.wood3);
+  ctx.fillStyle=grad; ctx.fillRect(0,0,w,w);
+  // grain
+  ctx.save(); ctx.globalAlpha=.10; ctx.strokeStyle='#1d0f04'; ctx.lineWidth=1.4;
+  for(let i=0;i<46;i++){
+    const y=grainRand()*w, amp=2+grainRand()*5, ph=grainRand()*6.28;
+    ctx.beginPath();
+    for(let x=0;x<=w;x+=14){ const yy=y+Math.sin(x/90+ph)*amp; x===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy); }
+    ctx.stroke();
+  }
+  ctx.restore();
+  // carved frame
+  ctx.strokeStyle=sk.frame; ctx.lineWidth=w*0.035;
+  ctx.strokeRect(w*0.02,w*0.02,w*0.96,w*0.96);
+  ctx.strokeStyle=sk.deco; ctx.lineWidth=1.6; ctx.globalAlpha=.8;
+  ctx.strokeRect(w*0.045,w*0.045,w*0.91,w*0.91);
+  ctx.globalAlpha=1;
+  // festival dots on the frame for Tihar
+  if(skin==='tihar'){
+    for(let k=0;k<28;k++){
+      const tt=k/28, per=w*0.955;
+      let x,y; const d=tt*per*4;
+      const side=Math.floor(d/per), along=d%per;
+      const m=w*0.0225;
+      if(side===0){x=m+along; y=m;} else if(side===1){x=w-m; y=m+along;}
+      else if(side===2){x=w-m-along; y=w-m;} else {x=m; y=w-m-along;}
+      const tw=.55+.45*Math.sin(now/280+k*1.7);
+      ctx.beginPath(); ctx.arc(x,y,3.4,0,6.29);
+      ctx.fillStyle=`rgba(255,${150+Math.floor(60*tw)},40,${.5+.5*tw})`; ctx.fill();
+    }
+  }
+  // lines: groove + gold highlight
+  function line(a,b){
+    const A=ptXY(a,g), B=ptXY(b,g);
+    ctx.strokeStyle=sk.line; ctx.lineWidth=3.4; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();
+    ctx.strokeStyle=sk.lineHi; ctx.lineWidth=1.1; ctx.globalAlpha=.85;
+    ctx.beginPath(); ctx.moveTo(A.x,A.y-1); ctx.lineTo(B.x,B.y-1); ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+  for(let r=0;r<5;r++) for(let c=0;c<4;c++) line(IDX(r,c),IDX(r,c+1));
+  for(let c=0;c<5;c++) for(let r=0;r<4;r++) line(IDX(r,c),IDX(r+1,c));
+  for(let i=0;i<25;i++){
+    const [r,c]=RC(i);
+    if((r+c)%2===0){
+      for(const [dr,dc] of [[1,1],[1,-1]]) {
+        const rr=r+dr, cc=c+dc;
+        if(rr<5&&cc>=0&&cc<5) line(i, IDX(rr,cc));
+      }
+    }
+  }
+  // points
+  for(let i=0;i<25;i++){
+    const p=ptXY(i,g);
+    ctx.beginPath(); ctx.arc(p.x,p.y,4.4,0,6.29);
+    ctx.fillStyle='#1d0f04'; ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x,p.y,2.6,0,6.29);
+    ctx.fillStyle=sk.deco; ctx.fill();
+  }
+  // last move marker
+  if(lastMove){
+    const p=ptXY(lastMove.to,g);
+    ctx.beginPath(); ctx.arc(p.x,p.y,g.cell*0.46,0,6.29);
+    ctx.strokeStyle='rgba(255,153,51,.9)'; ctx.lineWidth=2.4; ctx.stroke();
+  }
+  // hint marker
+  if(hintMark && now<hintMark.until){
+    const a=ptXY(hintMark.from,g), b=ptXY(hintMark.to,g);
+    const pulse=.6+.4*Math.sin(now/160);
+    ctx.beginPath(); ctx.arc(a.x,a.y,g.cell*0.44,0,6.29);
+    ctx.strokeStyle=`rgba(255,153,51,${pulse})`; ctx.lineWidth=3.4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(b.x,b.y,g.cell*0.30+3*pulse,0,6.29);
+    ctx.fillStyle=`rgba(255,153,51,${.35+.35*pulse})`; ctx.fill();
+    ctx.beginPath(); ctx.arc(b.x,b.y,5,0,6.29); ctx.fillStyle='#FF9933'; ctx.fill();
+  }
+  // legal move dots for selection
+  if(selected!=null){
+    const sp=ptXY(selected,g);
+    ctx.beginPath(); ctx.arc(sp.x,sp.y,g.cell*0.44,0,6.29);
+    ctx.strokeStyle='#FF9933'; ctx.lineWidth=3.2; ctx.stroke();
+    const pulse=.55+.45*Math.sin(now/220);
+    for(const m of legalCache){
+      const p=ptXY(m.to,g);
+      ctx.beginPath(); ctx.arc(p.x,p.y, m.captured!=null?10:7, 0, 6.29);
+      ctx.fillStyle = m.captured!=null ? `rgba(255,60,40,${.65+.3*pulse})` : `rgba(255,153,51,${.5+.35*pulse})`;
+      ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x,p.y, m.captured!=null?10:7, 0, 6.29);
+      ctx.strokeStyle='#FFF6E8'; ctx.lineWidth=1.6; ctx.stroke();
+    }
+  } else if(G && !G.over && G.phase==='place' && G.turn==='G' && humanTurn()){
+    const pulse=.35+.25*Math.sin(now/300);
+    for(let i=0;i<25;i++) if(G.board[i]===null){
+      const p=ptXY(i,g);
+      ctx.beginPath(); ctx.arc(p.x,p.y,5,0,6.29);
+      ctx.fillStyle=`rgba(255,153,51,${pulse})`; ctx.fill();
+    }
+  }
+  // pieces
+  for(let i=0;i<25;i++){
+    const v=G?G.board[i]:null;
+    if(!v) continue;
+    if(anim && anim.to===i) continue; // animated piece drawn separately at interpolated pos
+    const p=ptXY(i,g);
+    drawPiece(v, p.x, p.y, g.cell*0.36, now, i);
+  }
+  // animated piece
+  if(anim){
+    const pr=Math.min(1,(now-anim.start)/anim.dur);
+    if(pr>=1){ anim=null; }
+    else {
+    const e=pr<.5 ? 2*pr*pr : 1-Math.pow(-2*pr+2,2)/2;
+    const A=ptXY(anim.from,g), B=ptXY(anim.to,g);
+    const x=A.x+(B.x-A.x)*e, y=A.y+(B.y-A.y)*e - Math.sin(pr*Math.PI)*g.cell*0.18;
+    drawPiece(anim.piece, x, y, g.cell*0.36*(1+0.12*Math.sin(pr*Math.PI)), now, anim.to);
+    if(anim.capturedPt!=null){
+      const cp=ptXY(anim.capturedPt,g);
+      const fade=1-pr;
+      ctx.save(); ctx.globalAlpha=Math.max(0,fade);
+      drawPiece('G', cp.x, cp.y, g.cell*0.36*(1-pr*0.7), now, anim.capturedPt);
+      ctx.restore();
+    }
+    }
+  }
+  // particles
+  particles = particles.filter(p=> now-p.born < p.life);
+  for(const p of particles){
+    const age=(now-p.born)/p.life;
+    ctx.save(); ctx.globalAlpha=1-age;
+    ctx.beginPath(); ctx.arc(p.x+p.vx*age*40, p.y+p.vy*age*40, p.r*(1-age*.5), 0, 6.29);
+    ctx.fillStyle=p.color; ctx.fill(); ctx.restore();
+  }
+}
+function drawPiece(kind, x, y, r, now, idx){
+  ctx.save(); ctx.translate(x,y);
+  // shadow
+  ctx.beginPath(); ctx.ellipse(0,r*0.72,r*0.95,r*0.32,0,0,6.29);
+  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fill();
+  // disc
+  const grad=ctx.createRadialGradient(-r*0.35,-r*0.4,r*0.15, 0,0,r*1.05);
+  if(kind==='T'){ grad.addColorStop(0,'#ffe08a'); grad.addColorStop(.45,'#f5a623'); grad.addColorStop(1,'#9a5b00'); }
+  else{ grad.addColorStop(0,'#fffdf4'); grad.addColorStop(.55,'#f3e6c8'); grad.addColorStop(1,'#c9a86a'); }
+  ctx.beginPath(); ctx.arc(0,0,r,0,6.29);
+  ctx.fillStyle=grad; ctx.fill();
+  ctx.lineWidth=2.2; ctx.strokeStyle= kind==='T' ? '#5e3600' : '#8a6a34'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,0,r*0.82,0,6.29);
+  ctx.lineWidth=1; ctx.strokeStyle= kind==='T' ? 'rgba(94,54,0,.55)' : 'rgba(138,106,52,.5)'; ctx.stroke();
+  if(kind==='T'){
+    // ears
+    ctx.fillStyle='#7a3c00';
+    ctx.beginPath(); ctx.moveTo(-r*.62,-r*.42); ctx.lineTo(-r*.34,-r*.82); ctx.lineTo(-r*.12,-r*.44); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(r*.62,-r*.42); ctx.lineTo(r*.34,-r*.82); ctx.lineTo(r*.12,-r*.44); ctx.closePath(); ctx.fill();
+    // stripes
+    ctx.strokeStyle='#3d1e00'; ctx.lineWidth=r*0.11; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-r*.5,-r*.15); ctx.quadraticCurveTo(-r*.3,-r*.05,-r*.55,r*.12); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(r*.5,-r*.15); ctx.quadraticCurveTo(r*.3,-r*.05,r*.55,r*.12); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-r*.18,-r*.42); ctx.lineTo(-r*.12,-r*.18); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(r*.18,-r*.42); ctx.lineTo(r*.12,-r*.18); ctx.stroke();
+    // eyes
+    ctx.fillStyle='#241203';
+    ctx.beginPath(); ctx.arc(-r*.3,-r*.05,r*.09,0,6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(r*.3,-r*.05,r*.09,0,6.29); ctx.fill();
+    // nose + mouth
+    ctx.beginPath(); ctx.moveTo(-r*.14,r*.28); ctx.lineTo(r*.14,r*.28); ctx.lineTo(0,r*.48); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#241203'; ctx.lineWidth=r*0.07;
+    ctx.beginPath(); ctx.moveTo(0,r*.48); ctx.quadraticCurveTo(0,r*.62,-r*.2,r*.58); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,r*.48); ctx.quadraticCurveTo(0,r*.62,r*.2,r*.58); ctx.stroke();
+  }else{
+    // horns
+    ctx.strokeStyle='#6b4a1a'; ctx.lineWidth=r*0.13; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-r*.42,-r*.42); ctx.quadraticCurveTo(-r*.85,-r*.75,-r*.62,-r*.18); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(r*.42,-r*.42); ctx.quadraticCurveTo(r*.85,-r*.75,r*.62,-r*.18); ctx.stroke();
+    // ears
+    ctx.fillStyle='#d9bd8a';
+    ctx.beginPath(); ctx.ellipse(-r*.78,-r*.05,r*.26,r*.13,-.5,0,6.29); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(r*.78,-r*.05,r*.26,r*.13,.5,0,6.29); ctx.fill();
+    // eyes
+    ctx.fillStyle='#241203';
+    ctx.beginPath(); ctx.arc(-r*.28,-r*.08,r*.09,0,6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc(r*.28,-r*.08,r*.09,0,6.29); ctx.fill();
+    // muzzle + beard
+    ctx.fillStyle='#e8d3a4';
+    ctx.beginPath(); ctx.ellipse(0,r*.34,r*.3,r*.2,0,0,6.29); ctx.fill();
+    ctx.fillStyle='#6b4a1a';
+    ctx.beginPath(); ctx.moveTo(-r*.12,r*.5); ctx.lineTo(r*.12,r*.5); ctx.lineTo(0,r*.82); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+function burst(x,y,color,n){
+  for(let i=0;i<(n||14);i++){
+    const a=Math.random()*6.283, sp=1+Math.random()*2.4;
+    particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,r:2+Math.random()*3.4,color:color||'#FFD700',born:performance.now(),life:650+Math.random()*400});
+  }
+}
+let rafOn=false;
+function loop(now){
+  if(!rafOn) return;
+  if(screen==='game' || tut.active){ drawBoard(now); requestAnimationFrame(loop); }
+  else rafOn=false;
+}
+function startLoop(){ if(!rafOn){ rafOn=true; requestAnimationFrame(loop); } }
+
+/* ---------------- turn / move flow ---------------- */
+function humanTurn(){
+  if(!G) return false;
+  if(G.mode==='ai') return G.turn===G.humanSide;
+  if(G.mode==='puzzle') return G.turn===G.puzzle.side;
+  return true; // pvp + tutorial
+}
+function otherSide(s){ return s==='T'?'G':'T'; }
+
+function doMove(m, opts){
+  opts=opts||{};
+  history.push(snapshot());
+  const piece = m.from===-1 ? 'G' : G.board[m.from];
+  anim = m.from===-1 ? null : {piece, from:m.from, to:m.to, start:performance.now(), dur:280,
+    capturedPt: m.captured!=null?m.captured:null};
+  G.board = applyMove(G.board, m);
+  if(m.from===-1) G.goatsPlaced++;
+  if(m.captured!=null){
+    G.captured++;
+    const g=geom(), p=ptXY(m.to,g);
+    burst(p.x, p.y, '#FFD700', 16);
+    sfx.capture();
+  } else if(m.from===-1) sfx.place(); else sfx.move();
+  G.moves++;
+  if(G.phase==='place' && G.goatsPlaced>=20) G.phase='move';
+  if(opts.flipTurn!==false) G.turn = otherSide(G.turn);
+  lastMove = m; selected=null; legalCache=[];
+  updateStatus();
+  return true;
+}
+function afterMoveChecks(){
+  if(G.mode==='puzzle'){ checkPuzzleGoal(); return; }
+  if(checkEnd()) return;
+  if(G.mode==='ai' && G.turn!==G.humanSide){
+    setTimeout(aiTurn, 450);
+  }
+}
+function aiTurn(){
+  if(!G || G.over || G.mode!=='ai') return;
+  if(G.turn===G.humanSide) return;
+  updateStatus();
+  setTimeout(()=>{
+    if(!G || G.over) return;
+    const m = aiChooseMove(G.board, G.turn, G.phase, G.goatsPlaced, G.captured, G.difficulty);
+    if(!m) return;
+    doMove(m);
+    afterMoveChecks();
+  }, 60);
+}
+function checkEnd(){
+  const st = endStatus(G.board, G.captured, G.phase);
+  if(!st.over) return false;
+  G.over=true; G.winner=st.winner; G.reason=st.reason;
+  finishGame();
+  return true;
+}
+function finishGame(){
+  const humanWon = G.mode==='ai' ? (G.winner===G.humanSide)
+                 : G.mode==='pvp' ? true : false;
+  let coins=0;
+  if(G.mode==='ai' && humanWon) coins=20;
+  if(G.mode==='pvp') coins=20;
+  if(coins>0 && !G.coinsAwarded){ G.coinsAwarded=true; awardCoins(coins,'win'); }
+  const detail = G.mode==='pvp'
+    ? (G.winner==='T' ? t('pvpTigersWin') : t('pvpGoatsWin'))
+    : G.winner===G.humanSide
+      ? (G.winner==='T' ? t('winCaptureYou',{m:G.moves}) : t('winBlockYou',{m:G.moves}))
+      : (G.winner==='T' ? t('loseCapture') : t('loseBlock'));
+  const score = G.captured*20 + (humanWon||G.mode==='pvp'?100:0) + Math.max(0,50-G.moves);
+  if(!G.scoreSent){
+    G.scoreSent=true;
+    submitScore(score, {result: G.mode==='ai' ? (humanWon?'win':'loss') : 'win',
+      detail: (G.winner==='T'?'Tigers':'Goats')+' • '+G.captured+'/5 • '+G.moves+' moves'});
+  }
+  if(G.winner==='T') sfx.win(); else if(G.mode==='ai' && !humanWon) sfx.lose(); else sfx.win();
+  setTimeout(()=>{
+    if(!G) return;
+    $('#end-emoji').textContent = G.mode==='ai' ? (humanWon?'🏆':'😿') : (G.winner==='T'?'🐅':'🐐');
+    $('#end-title').textContent = G.mode==='ai' ? (humanWon?t('youWin'):t('youLose'))
+      : (G.winner==='T'?t('tigersWin'):t('goatsWin'));
+    $('#end-detail').textContent = detail;
+    $('#end-coins').textContent = coins>0 ? t('coinsEarned',{n:coins}) : t('noCoins');
+    $('#end-score').textContent = t('scoreLine',{s:score, d:detail});
+    $('#btn-again').style.display='';
+    showScreen('end');
+  }, 950);
+}
+
+/* ---------------- puzzles ---------------- */
+function startPuzzle(p){
+  const board = Array(25).fill(null);
+  p.tigers.forEach(i=>board[i]='T');
+  p.goats.forEach(i=>board[i]='G');
+  G = freshState('puzzle', {puzzle:p, humanSide:p.side});
+  G.board=board; G.phase='move'; G.goatsPlaced=20; G.captured=p.captured||0; G.turn=p.side;
+  history=[]; selected=null; lastMove=null; anim=null;
+  showScreen('game'); updateStatus();
+  toast(t('puzzleGoal',{g:puzzleGoalText(p)}));
+}
+function puzzleGoalMet(){
+  const p=G.puzzle;
+  if(p.goal==='capture') return G.captured >= p.goalN;
+  if(p.goal==='blockCaptures') return !tigerCapturesExist(G.board);
+  if(p.goal==='trap'){
+    for(let i=0;i<25;i++) if(G.board[i]==='T'){
+      const ms=legalMoves(G.board,'T','move').filter(m=>m.from===i);
+      if(ms.length===0) return true;
+    }
+    return false;
+  }
+  return false;
+}
+function checkPuzzleGoal(){
+  const p=G.puzzle;
+  if(puzzleGoalMet()){ solvePuzzle(); return; }
+  if(G.playerMoves>=p.par){ failPuzzle(); return; }
+  const reply=p.replies && p.replies[G.playerMoves-1];
+  if(reply){
+    setTimeout(()=>{
+      if(!G || G.over) return;
+      const rp={from:reply.from, to:reply.to, captured:null};
+      if(G.board[rp.from]===(p.side==='T'?'G':'T') && G.board[rp.to]===null){
+        anim={piece:G.board[rp.from], from:rp.from, to:rp.to, start:performance.now(), dur:280, capturedPt:null};
+        G.board=applyMove(G.board, rp); lastMove=rp; sfx.move(); updateStatus();
+      }
+    }, 550);
+  }
+}
+function solvePuzzle(){
+  G.over=true;
+  localStorage.setItem('ngh_puzzle_bagh-chal_'+G.puzzle.day,'1');
+  if(!G.coinsAwarded){ G.coinsAwarded=true; awardCoins(10,'puzzle'); }
+  const score=Math.max(10, 100-(G.playerMoves-1)*25);
+  if(!G.scoreSent){ G.scoreSent=true; submitScore(score,{result:'puzzle', detail:G.puzzle.title.en}); }
+  sfx.solve();
+  setTimeout(()=>{
+    if(!G) return;
+    $('#end-emoji').textContent='🧩';
+    $('#end-title').textContent=t('puzzleSolved');
+    $('#end-detail').textContent=t('puzzleSolvedDetail',{m:G.playerMoves, p:G.puzzle.par});
+    $('#end-coins').textContent=t('coinsEarned',{n:10});
+    $('#end-score').textContent=t('scoreLine',{s:score, d:G.puzzle.title[lang]||G.puzzle.title.en});
+    $('#btn-again').style.display='none';
+    renderPuzzleList(); showScreen('end');
+  }, 900);
+}
+function failPuzzle(){
+  G.over=true; sfx.lose();
+  setTimeout(()=>{
+    if(!G) return;
+    $('#end-emoji').textContent='🤔';
+    $('#end-title').textContent=t('puzzleFailed');
+    $('#end-detail').textContent=t('puzzleFailedDetail',{m:G.playerMoves, p:G.puzzle.par});
+    $('#end-coins').textContent=t('noCoins');
+    $('#end-score').textContent=t('scoreLine',{s:0, d:G.puzzle.title[lang]||G.puzzle.title.en});
+    $('#btn-again').style.display='';
+    showScreen('end');
+  }, 700);
+}
+function renderPuzzleList(){
+  const list=$('#puzzle-list'); if(!list) return;
+  const today=new Date().getDay();
+  list.innerHTML='';
+  PUZZLES.forEach(p=>{
+    const done=localStorage.getItem('ngh_puzzle_bagh-chal_'+p.day)==='1';
+    const b=document.createElement('button');
+    b.className='puzzle-card'+(p.day===today?' today':'');
+    b.setAttribute('data-testid','puzzle-'+p.day);
+    b.innerHTML='<div class="day">'+(WEEKDAYS[lang][p.day].slice(0,2))+'</div>'
+      +'<div class="t"><b>'+(p.title[lang]||p.title.en)+(p.day===today?' • '+t('today'):'')+'</b>'
+      +'<span>'+(p.desc[lang]||p.desc.en)+' — '+t('mateIn',{n:p.par})+' • '+(p.side==='T'?t('sideTigers'):t('sideGoats'))+'</span></div>'
+      +'<div class="done">'+(done?'✅':'')+'</div>';
+    b.addEventListener('click', ()=>startPuzzle(p));
+    list.appendChild(b);
+  });
+}
+
+/* ---------------- tutorial ---------------- */
+const tut = {active:false, step:0, done:false};
+const TUT_STEPS = [
+ {title:{en:"Welcome to Bagh Chal!", ne:"बाघ चालमा स्वागत छ!"},
+  body:{en:"Four tigers hunt twenty goats on this board. The tigers win by capturing 5 goats. The goats win by blocking every tiger so it cannot move. Tap Next to begin.",
+        ne:"यस बोर्डमा चार बाघले बीस बाख्रालाई लखेट्छन्। बाघले ५ बाख्रा समातेर जित्छ। बाख्राले हरेक बाघलाई थुनेर जित्छ — बाघ हिँड्नै नसक्ने बनाउँछ। सुरु गर्न 'अर्को' थिच्नुहोस्।"},
+  setup(){ setTutBoard([0,4,20,24],[],'G','place'); }},
+ {title:{en:"The board", ne:"बोर्ड"},
+  body:{en:"The board has 25 points joined by lines. Pieces move only along the lines — sideways, up and down, and diagonally where the lines cross. Tigers start in the four corners.",
+        ne:"बोर्डमा रेखाहरूले जोडिएका २५ ठाउँ छन्। गोटीहरू रेखामा मात्र हिँड्छन् — छेउमा, माथि-तल, र रेखा काटिने ठाउँमा तेर्सो। बाघहरू चार कुनामा सुरु गर्छन्।"},
+  setup(){ setTutBoard([0,4,20,24],[],'G','place'); }},
+ {title:{en:"Step 1 — Place the goats", ne:"चरण १ — बाख्रा राख्नुहोस्"},
+  body:{en:"Goats go first. Tap any glowing empty point to place a goat. Goats are placed one by one — 20 in total — and a tiger moves after each one. Try it now: tap a glowing point!",
+        ne:"बाख्रा पहिले जान्छ। चम्किरहेको कुनै खाली ठाउँमा ट्याप गरेर बाख्रा राख्नुहोस्। बाख्राहरू एक-एक गरेर राखिन्छन् — जम्मा २० वटा — र हरेकपछि एउटा बाघ हिँड्छ। अहिले प्रयास गर्नुहोस्: चम्किरहेको ठाउँमा ट्याप गर्नुहोस्!"},
+  setup(){ setTutBoard([0,4,20,24],[],'G','place'); },
+  interactive:{kind:'place'}},
+ {title:{en:"Step 2 — Tigers move", ne:"चरण २ — बाघ हिँड्छ"},
+  body:{en:"Tigers slide one step along a line to an empty point. Tap a tiger, then tap a glowing point to move it. Try it: move any tiger!",
+        ne:"बाघ रेखामा एक पाइला खाली ठाउँमा सर्छ। बाघ ट्याप गर्नुहोस्, अनि चम्किरहेको ठाउँमा ट्याप गरेर सार्नुहोस्। प्रयास गर्नुहोस्: कुनै बाघ सार्नुहोस्!"},
+  setup(){ setTutBoard([0,4,20,24],[6,7,8,11,13],'T','move'); },
+  interactive:{kind:'tigerMove'}},
+ {title:{en:"Step 3 — Tigers capture", ne:"चरण ३ — बाघले समात्छ"},
+  body:{en:"A tiger captures by jumping over a neighbouring goat to the empty point beyond it — just like checkers. The jumped goat leaves the board. Try it: tap the centre tiger, then jump over a goat!",
+        ne:"बाघले छेउको बाख्रामाथिबाट उफ्रेर त्यसपछिको खाली ठाउँमा पुगेर समात्छ — चेकरजस्तै। उफ्रिएको बाख्रा बोर्डबाट हट्छ। प्रयास गर्नुहोस्: बीचको बाघ ट्याप गर्नुहोस्, अनि बाख्रामाथिबाट उफ्रनुहोस्!"},
+  setup(){ setTutBoard([0,4,12,20,24],[6,7,8,11,13,16,17,18],'T','move'); },
+  interactive:{kind:'capture'}},
+ {title:{en:"Step 4 — Goats block", ne:"चरण ४ — बाख्राले रोक्छ"},
+  body:{en:"Goats cannot capture — they win by blocking. Here a tiger is about to jump a goat. Move the goat out of the way, onto the landing point, to shut the trap. Try it: tap the goat, then the glowing point!",
+        ne:"बाख्राले समात्न सक्दैन — तिनीहरू रोकेर जित्छन्। यहाँ एउटा बाघ बाख्रामाथिबाट उफ्रिन लागेको छ। बाख्रालाई उफ्रिने ठाउँमै सारेर जाल बन्द गर्नुहोस्। प्रयास गर्नुहोस्: बाख्रा ट्याप गर्नुहोस्, अनि चम्किरहेको ठाउँमा ट्याप गर्नुहोस्!"},
+  setup(){ setTutBoard([0,4,12,20,24],[1,2,3,6,7,8,9,11,13,14,16,17,18,19,21,22,23],'G','move'); },
+  interactive:{kind:'block'}},
+ {title:{en:"You know the game!", ne:"अब तपाईंलाई खेल थाहा छ!"},
+  body:{en:"Tigers win at 5 captures. Goats win by blocking all four tigers. Tip: keep your goats together — a lone goat next to a tiger with space behind it is lunch. Good luck, and happy hunting!",
+        ne:"बाघले ५ समात्दा जित्छ। बाख्राले चारै बाघ थुनेर जित्छ। सुझाव: बाख्राहरूलाई सँगै राख्नुहोस् — पछाडि खाली ठाउँ भएको बाघको छेउमा एक्लो बाख्रा भनेको खाजा हो। शुभकामना!"},
+  setup(){ setTutBoard([0,4,20,24],[],'G','place'); }},
+];
+function setTutBoard(tigers, goats, turn, phase){
+  const board=Array(25).fill(null);
+  tigers.forEach(i=>board[i]='T'); goats.forEach(i=>board[i]='G');
+  G=freshState('tutorial',{humanSide:turn});
+  G.board=board; G.turn=turn; G.phase=phase; G.goatsPlaced=goats.length; G.captured=0;
+  selected=null; legalCache=[]; lastMove=null; anim=null; history=[];
+}
+function startTutorial(){
+  tut.active=true; tut.step=0; tut.done=false;
+  G=freshState('tutorial',{humanSide:'G'});
+  TUT_STEPS[0].setup();
+  showScreen('game');
+  $('#tut-overlay').classList.remove('hidden');
+  $('#chip-mode').textContent=t('tutorialMode');
+  renderTutStep(); updateStatus();
+}
+function renderTutStep(){
+  const s=TUT_STEPS[tut.step];
+  $('#tut-title').textContent=s.title[lang]||s.title.en;
+  $('#tut-body').textContent=s.body[lang]||s.body.en;
+  const dots=$('#tut-dots'); dots.innerHTML='';
+  TUT_STEPS.forEach((_,i)=>{ const d=document.createElement('i'); if(i===tut.step) d.className='on'; dots.appendChild(d); });
+  const interactive = !!s.interactive;
+  $('#tut-next').disabled = interactive && !tut.done;
+  $('#tut-next').style.opacity = (interactive && !tut.done) ? .45 : 1;
+  $('#tut-back').style.visibility = tut.step===0 ? 'hidden' : 'visible';
+  $('#tut-next').querySelector('span').textContent =
+    tut.step===TUT_STEPS.length-1 ? (lang==='ne'?'खेल्नुहोस् ▶':'Play ▶') : t('next');
+}
+function endTutorial(){
+  tut.active=false; tut.done=false;
+  $('#tut-overlay').classList.add('hidden');
+  localStorage.setItem('ngh_tutorial_bagh-chal','1');
+  showScreen('menu'); toast(lang==='ne'?'पाठ पूरा भयो! 🎉':'Tutorial complete! 🎉');
+}
+function tutAdvance(){
+  if(tut.step>=TUT_STEPS.length-1){ endTutorial(); return; }
+  tut.step++; tut.done=false;
+  TUT_STEPS[tut.step].setup(); renderTutStep(); updateStatus();
+}
+function tutTap(pt){
+  const s=TUT_STEPS[tut.step];
+  if(!s.interactive) return;
+  if(s.interactive.kind==='place'){
+    if(G.board[pt]===null){
+      doMove({from:-1,to:pt,captured:null},{flipTurn:false});
+      tut.done=true; renderTutStep();
+      setTimeout(tutAdvance, 650);
+    } else { sfx.error(); }
+    return;
+  }
+  // select-then-move steps
+  if(selected===null){
+    if(G.board[pt]===G.turn){ selected=pt; legalCache=legalMoves(G.board,G.turn,G.phase).filter(m=>m.from===pt); sfx.select(); }
+    return;
+  }
+  const m=legalCache.find(x=>x.to===pt);
+  if(m){
+    const ok = s.interactive.kind==='capture' ? m.captured!=null
+             : s.interactive.kind==='block' ? (m.from===11 && m.to===10)
+             : true;
+    if(ok){
+      doMove(m,{flipTurn:false});
+      tut.done=true; renderTutStep();
+      setTimeout(tutAdvance, 700);
+    }else{
+      toast(t('illegal')); sfx.error(); selected=null; legalCache=[];
+    }
+  } else if(G.board[pt]===G.turn){
+    selected=pt; legalCache=legalMoves(G.board,G.turn,G.phase).filter(x=>x.from===pt); sfx.select();
+  } else { selected=null; legalCache=[]; }
+}
+
+/* ---------------- canvas tap ---------------- */
+function pointFromEvent(e){
+  const rect=canvas.getBoundingClientRect();
+  const x=e.clientX-rect.left, y=e.clientY-rect.top;
+  const g=geom(); let best=null, bd=1e9;
+  for(let i=0;i<25;i++){
+    const p=ptXY(i,g), d=Math.hypot(p.x-x,p.y-y);
+    if(d<bd){ bd=d; best=i; }
+  }
+  return bd < g.cell*0.55 ? best : null;
+}
+canvas.addEventListener('pointerdown', e=>{
+  e.preventDefault();
+  if(tut.active){ const pt=pointFromEvent(e); if(pt!=null) tutTap(pt); return; }
+  if(!G || G.over || (anim && performance.now()-anim.start < anim.dur+40)) return;
+  const pt=pointFromEvent(e); if(pt==null) return;
+  if(G.mode==='ai' && G.turn!==G.humanSide){ toast(t('notYourTurn')); return; }
+  if(G.phase==='place' && G.turn==='G'){
+    if(G.board[pt]===null){
+      doMove({from:-1,to:pt,captured:null});
+      afterMoveChecks();
+    }
+    return;
+  }
+  if(selected===null){
+    if(G.board[pt]===G.turn){
+      selected=pt;
+      legalCache=legalMoves(G.board,G.turn,G.phase).filter(m=>m.from===pt);
+      sfx.select();
+    } else if(G.board[pt]!==null){ toast(t('tapOwn')); }
+    return;
+  }
+  if(pt===selected){ selected=null; legalCache=[]; return; }
+  const m=legalCache.find(x=>x.to===pt);
+  if(m){
+    const isPuzzle = G.mode==='puzzle';
+    doMove(m, isPuzzle?{flipTurn:false}:undefined);
+    if(isPuzzle){ G.playerMoves++; updateStatus(); checkPuzzleGoal(); }
+    else afterMoveChecks();
+  } else if(G.board[pt]===G.turn){
+    selected=pt; legalCache=legalMoves(G.board,G.turn,G.phase).filter(x=>x.from===pt); sfx.select();
+  } else { selected=null; legalCache=[]; }
+});
+
+/* ---------------- status / screens ---------------- */
+function updateStatus(){
+  if(!G) return;
+  const turnEl=$('#status-turn'), hintEl=$('#status-hint');
+  if(tut.active){
+    turnEl.textContent='📖 '+(TUT_STEPS[tut.step].title[lang]||TUT_STEPS[tut.step].title.en);
+    hintEl.textContent = TUT_STEPS[tut.step].interactive ? (lang==='ne'?'बोर्डमा ट्याप गर्नुहोस्':'Tap the board to try it') : '';
+  } else if(G.mode==='puzzle'){
+    turnEl.textContent='🧩 '+(G.puzzle.title[lang]||G.puzzle.title.en)+' — '+t('mateIn',{n:G.puzzle.par});
+    hintEl.textContent=t('puzzleGoal',{g:puzzleGoalText(G.puzzle)})+' • '+(G.puzzle.side==='T'?t('sideTigers'):t('sideGoats'));
+  } else if(G.over){
+    turnEl.textContent = G.winner==='T' ? t('tigersWin') : t('goatsWin');
+    hintEl.textContent = G.reason==='capture' ? t('winCapture') : t('winBlock');
+  } else if(G.mode==='ai' && G.turn!==G.humanSide){
+    turnEl.textContent='🤖 '+t('aiThinking');
+    hintEl.textContent = G.phase==='place' ? t('placePhase') : t('movePhase');
+  } else {
+    const mine = G.mode==='ai';
+    if(G.phase==='place'){
+      turnEl.textContent = mine ? t('yourTurnGoats') : t('goatsPlace');
+      hintEl.textContent = t('tapEmpty');
+    } else if(G.turn==='G'){
+      turnEl.textContent = mine ? t('yourTurnGoatsMove') : t('goatsTurn');
+      hintEl.textContent = t('tapPiece');
+    } else {
+      turnEl.textContent = mine ? t('yourTurnTigers') : t('tigersTurn');
+      hintEl.textContent = t('tapPieceTiger');
+    }
+  }
+  $('#chip-placed').textContent=G.goatsPlaced+'/20';
+  $('#chip-captured').textContent=G.captured+'/5';
+  $('#chip-moves').textContent=G.moves;
+  const modeTxt = G.mode==='ai' ? t('vsComputer')+' • '+t(G.difficulty==='easy'?'easy':G.difficulty==='medium'?'medium':'hard')
+    : G.mode==='pvp' ? t('passPlayMode') : G.mode==='puzzle' ? t('puzzleMode') : t('tutorialMode');
+  if(!tut.active) $('#chip-mode').textContent=modeTxt;
+}
+function showScreen(name){
+  screen=name;
+  $$('.screen').forEach(s=>s.classList.add('hidden'));
+  const el=$('#screen-'+name); if(el) el.classList.remove('hidden');
+  if(name==='game'){ requestAnimationFrame(()=>{ resizeCanvas(); startLoop(); }); }
+  window.scrollTo(0,0);
+}
+function goHome(){
+  if(tut.active){ tut.active=false; $('#tut-overlay').classList.add('hidden'); }
+  G=null; selected=null; anim=null;
+  if(window.self!==window.top){ sendToShell({type:'exit'}); toast(t('exitToast')); }
+  showScreen('menu'); applyI18n();
+}
+
+/* ---------------- controls ---------------- */
+let setupSide='G', setupDiff='easy';
+function bindUI(){
+  $('#btn-vs-ai').addEventListener('click', ()=>showScreen('setup'));
+  $('#btn-setup-back').addEventListener('click', ()=>showScreen('menu'));
+  $('#btn-pvp').addEventListener('click', ()=>{
+    G=freshState('pvp',{}); history=[]; selected=null; lastMove=null; anim=null;
+    showScreen('game'); updateStatus();
+  });
+  $('#btn-puzzles').addEventListener('click', ()=>{ renderPuzzleList(); showScreen('puzzles'); });
+  $('#btn-puzzles-back').addEventListener('click', ()=>showScreen('menu'));
+  $('#btn-tutorial').addEventListener('click', startTutorial);
+  $('#opt-goats').addEventListener('click', ()=>{ setupSide='G'; $('#opt-goats').classList.add('on'); $('#opt-tigers').classList.remove('on'); });
+  $('#opt-tigers').addEventListener('click', ()=>{ setupSide='T'; $('#opt-tigers').classList.add('on'); $('#opt-goats').classList.remove('on'); });
+  $$('[data-diff]').forEach(b=>b.addEventListener('click', ()=>{
+    setupDiff=b.dataset.diff;
+    $$('[data-diff]').forEach(x=>x.classList.toggle('on', x===b));
+  }));
+  $('#btn-start-ai').addEventListener('click', ()=>{
+    G=freshState('ai',{humanSide:setupSide, difficulty:setupDiff});
+    history=[]; selected=null; lastMove=null; anim=null;
+    showScreen('game'); updateStatus();
+    if(G.humanSide==='T') setTimeout(aiTurn, 500);
+  });
+  $('#btn-hint').addEventListener('click', ()=>{
+    if(!G || G.over || tut.active) return;
+    if(G.mode==='ai' && G.turn!==G.humanSide){ toast(t('notYourTurn')); return; }
+    const m=aiChooseMove(G.board, G.turn, G.phase, G.goatsPlaced, G.captured, 'medium');
+    if(!m){ toast(t('noHint')); return; }
+    hintMark={from: m.from===-1?m.to:m.from, to:m.to, until:performance.now()+2800};
+    toast(m.from===-1 ? t('hintPlaced') : t('hintMoved'));
+    sfx.select();
+  });
+  $('#btn-undo').addEventListener('click', ()=>{
+    if(!G || tut.active || G.mode==='puzzle'){ toast(t('cantUndo')); return; }
+    if(!history.length){ toast(t('cantUndo')); return; }
+    if(G.mode==='ai'){
+      let snap=null;
+      while(history.length){ snap=history.pop(); restore(snap); if(G.turn===G.humanSide) break; }
+    } else {
+      restore(history.pop());
+    }
+    selected=null; legalCache=[]; lastMove=null; anim=null;
+    updateStatus(); toast(t('undoDone'));
+  });
+  $('#btn-restart').addEventListener('click', ()=>{
+    if(!G) return;
+    if(G.mode==='ai'){
+      G=freshState('ai',{humanSide:G.humanSide, difficulty:G.difficulty});
+      history=[]; selected=null; lastMove=null; anim=null;
+      showScreen('game'); updateStatus();
+      if(G.humanSide==='T') setTimeout(aiTurn, 500);
+    } else if(G.mode==='pvp'){
+      G=freshState('pvp',{}); history=[]; selected=null; lastMove=null; anim=null; updateStatus();
+    } else if(G.mode==='puzzle'){
+      startPuzzle(G.puzzle);
+    }
+  });
+  $('#btn-quit').addEventListener('click', goHome);
+  $('#btn-home').addEventListener('click', goHome);
+  $('#btn-again').addEventListener('click', ()=>{
+    if(!G) { showScreen('menu'); return; }
+    if(G.mode==='puzzle'){ startPuzzle(G.puzzle); return; }
+    if(G.mode==='ai'){
+      G=freshState('ai',{humanSide:G.humanSide, difficulty:G.difficulty});
+      history=[]; selected=null; lastMove=null; anim=null;
+      showScreen('game'); updateStatus();
+      if(G.humanSide==='T') setTimeout(aiTurn, 500);
+    } else {
+      G=freshState('pvp',{}); history=[]; selected=null; lastMove=null; anim=null;
+      showScreen('game'); updateStatus();
+    }
+  });
+  $('#btn-end-menu').addEventListener('click', ()=>showScreen('menu'));
+  $('#btn-lang').addEventListener('click', ()=>{ lang = lang==='en'?'ne':'en'; applyI18n(); });
+  $('#btn-sound').addEventListener('click', ()=>{
+    muted=!muted; localStorage.setItem('ngh_bagh_muted', muted?'1':'0');
+    $('#btn-sound').textContent = muted?'🔇':'🔊';
+    if(!muted) sfx.select();
+  });
+  $$('.skin-btn').forEach(b=>b.addEventListener('click', ()=>{
+    skin=b.dataset.skin; localStorage.setItem('ngh_bagh_skin', skin);
+    $$('.skin-btn').forEach(x=>x.classList.toggle('on', x===b));
+  }));
+  $('#tut-next').addEventListener('click', ()=>{
+    if(tut.active && (!TUT_STEPS[tut.step].interactive || tut.done)) tutAdvance();
+  });
+  $('#tut-back').addEventListener('click', ()=>{
+    if(tut.active && tut.step>0){ tut.step--; tut.done=false; TUT_STEPS[tut.step].setup(); renderTutStep(); updateStatus(); }
+  });
+  $('#tut-skip').addEventListener('click', endTutorial);
+  document.addEventListener('pointerdown', ()=>{ if(!muted && !actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } }, {once:true});
+}
+
+/* ---------------- test hooks (used by Playwright verification) ---------------- */
+window.__bagh = {
+  version:'1.0.0',
+  getState(){ return G ? {mode:G.mode, board:G.board.slice(), turn:G.turn, phase:G.phase,
+    goatsPlaced:G.goatsPlaced, captured:G.captured, moves:G.moves, over:G.over, winner:G.winner,
+    reason:G.reason, playerMoves:G.playerMoves, humanSide:G.humanSide, difficulty:G.difficulty,
+    puzzleDay: G.puzzle?G.puzzle.day:null} : {mode:null}; },
+  getScreen(){ return screen; },
+  getLang(){ return lang; },
+  getCoins(){ return coinsLocal; },
+  setLang(l){ lang=l; applyI18n(); },
+  legalMoves(board, side, phase){ return legalMoves(board, side, phase); },
+  tigerCapturesExist, endStatus, evaluate,
+  pointXY(i){
+    const rect=canvas.getBoundingClientRect(); const g=geom(); const p=ptXY(i,g);
+    return {x:rect.left+p.x, y:rect.top+p.y};
+  },
+  startAi(side,diff){ setupSide=side; setupDiff=diff;
+    G=freshState('ai',{humanSide:side, difficulty:diff});
+    history=[]; selected=null; lastMove=null; anim=null;
+    showScreen('game'); updateStatus(); if(side==='T') setTimeout(aiTurn,400); },
+  startPvp(){ G=freshState('pvp',{}); history=[]; selected=null; lastMove=null; anim=null; showScreen('game'); updateStatus(); },
+  startPuzzleDay(d){ startPuzzle(PUZZLES[d]); },
+  startTutorial,
+  tutStep(){ return tut.active? tut.step : -1; },
+  setPosition(board, opts){
+    opts=opts||{};
+    G=freshState(opts.mode||'pvp',{});
+    G.board=board.slice(); G.turn=opts.turn||'T'; G.phase=opts.phase||'move';
+    G.goatsPlaced=opts.goatsPlaced!=null?opts.goatsPlaced:countPieces(board,'G');
+    G.captured=opts.captured||0; G.moves=opts.moves||0;
+    history=[]; selected=null; lastMove=null; anim=null;
+    showScreen('game'); updateStatus();
+    return checkEnd();
+  },
+  forceEndCheck(){ return checkEnd(); },
+  move(m){ // apply a move exactly as a tap would (for scripted verification)
+    if(!G||G.over) return false;
+    if(G.mode==='puzzle'){ doMove(m,{flipTurn:false}); G.playerMoves++; updateStatus(); checkPuzzleGoal(); return true; }
+    doMove(m); afterMoveChecks(); return true;
+  },
+};
+
+/* ---------------- init ---------------- */
+function init(){
+  skin = localStorage.getItem('ngh_bagh_skin') || 'classic';
+  $$('.skin-btn').forEach(x=>x.classList.toggle('on', x.dataset.skin===skin));
+  muted = localStorage.getItem('ngh_bagh_muted') !== '0';
+  $('#btn-sound').textContent = muted?'🔇':'🔊';
+  bindUI();
+  applyI18n();
+  updateCoinsUI();
+  sendToShell({type:'ready'});
+  showScreen('menu');
+}
+document.readyState==='loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+</script>
+</body>
+</html>

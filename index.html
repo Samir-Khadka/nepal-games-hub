@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nepal Games Hub — नेपाल गेम्स हब</title>
+<meta name="description" content="Play Nepal's games — Bagh Chal, Street Football and Kathmandu Vice. Earn coins, climb the weekly leaderboard. No real money, ever.">
+<meta name="theme-color" content="#1A1446">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" id="brandHome" aria-label="Nepal Games Hub — home">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="34" height="34"><path d="M24 6c4 6 8 9 8 15a8 8 0 1 1-16 0c0-6 4-9 8-15z" fill="#FF9933"/><path d="M24 20c2 3 4 4.5 4 7.5a4 4 0 1 1-8 0c0-3 2-4.5 4-7.5z" fill="#FFD166"/><path d="M10 36h28l-3 6H13l-3-6z" fill="#D4AF37"/></svg>
+    </span>
+    <span class="brand-text"><span class="brand-name">Nepal Games Hub</span><span class="brand-short">NGH</span><span class="brand-sub" data-i18n="brandSub">नेपाल गेम्स हब</span></span>
+  </a>
+  <div class="top-actions">
+    <span class="coins-pill" id="coinsPill" title="Hub coins">
+      <span aria-hidden="true" class="coin-dot">🪙</span><span id="coinsValue">0</span><span class="coins-label" data-i18n="coins">Coins</span>
+    </span>
+    <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language / भाषा बदल्नुहोस्">नेपाली</button>
+    <button class="profile-btn" id="profileBtn" type="button" aria-label="Profile">
+      <span class="avatar-mini" id="headerAvatar"></span>
+      <span class="profile-name" id="headerNickname">Guest</span>
+    </button>
+  </div>
+</header>
+
+<main id="home">
+  <section class="hero">
+    <img class="hero-img" src="assets/hero.jpg" alt="Kathmandu festival evening — prayer flags, lanterns and games" fetchpriority="high">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-kicker" data-i18n="heroKicker">Made in Nepal · नेपाली खेल</p>
+      <h1 data-i18n="heroTitle">Play Nepal. Earn coins. Climb the board.</h1>
+      <p class="hero-sub" data-i18n="heroSub">Bagh Chal, street football and a chase through old Kathmandu — free to play, no real money, ever.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#games" data-i18n="playNow">Play now</a>
+        <a class="btn btn-ghost" href="#leaderboards" data-i18n="viewBoards">View leaderboards</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><strong id="statLevel">1</strong><span data-i18n="level">Level</span></div>
+        <div class="stat"><strong id="statXp">0 XP</strong><span data-i18n="xp">Experience</span></div>
+        <div class="stat"><strong id="statGames">0/3</strong><span data-i18n="gamesPlayed">Games played</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="games">
+    <div class="section-head">
+      <h2 data-i18n="gamesTitle">Games</h2>
+      <p data-i18n="gamesSub">Three games to start. More coming soon.</p>
+    </div>
+    <div class="game-grid" id="gameGrid"><!-- tiles rendered by app.js --></div>
+  </section>
+
+  <section class="section" id="daily">
+    <div class="section-head">
+      <h2 data-i18n="dailyTitle">Daily challenge</h2>
+      <p data-i18n="dailySub">One task a day. Finish it, claim your coins.</p>
+    </div>
+    <article class="card daily-card" id="dailyCard"><!-- rendered by app.js --></article>
+  </section>
+
+  <section class="section" id="leaderboards">
+    <div class="section-head">
+      <h2 data-i18n="boardsTitle">Weekly leaderboards</h2>
+      <p data-i18n="boardsSub">Resets every Monday (ISO week). This week only.</p>
+    </div>
+    <div class="tabs" id="boardTabs" role="tablist" aria-label="Leaderboards"><!-- rendered by app.js --></div>
+    <div class="card board-card">
+      <ol class="board-list" id="boardList"></ol>
+      <p class="empty-note" id="boardEmpty" hidden data-i18n="boardEmpty">No scores yet this week — be the first!</p>
+    </div>
+  </section>
+
+  <section class="section" id="achievements">
+    <div class="section-head">
+      <h2 data-i18n="achTitle">Achievements</h2>
+      <p data-i18n="achSub">Unlocked by playing. Your level grows with XP.</p>
+    </div>
+    <div class="level-bar card">
+      <div class="level-info"><span class="level-badge"><span data-i18n="level">Level</span> <strong id="levelNum">1</strong></span><span id="xpText">0 / 100 XP</span></div>
+      <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    </div>
+    <div class="ach-grid" id="achGrid"><!-- rendered by app.js --></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p data-i18n="footerFair">Free to play. Coins are earned in-game only — they are never cashable, never bought, and no game takes a paid entry or real money.</p>
+  <p data-i18n="footerFiction">All teams, characters and places are fictional. Made with pride in Nepal. 🇳🇵</p>
+  <p class="footer-small"><span data-i18n="footerOffline">Works offline once loaded.</span> · Nepal Games Hub</p>
+</footer>
+
+<!-- Profile modal -->
+<div class="modal-backdrop" id="profileModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <h2 id="profileTitle" data-i18n="profileTitle">Your profile</h2>
+    <p class="modal-sub" data-i18n="profileSub">Pick a nickname and an avatar. No email, no login — it stays on this device.</p>
+    <label class="field-label" for="nicknameInput" data-i18n="nickname">Nickname</label>
+    <input id="nicknameInput" type="text" maxlength="16" autocomplete="off" placeholder="Guest">
+    <p class="field-label" data-i18n="pickAvatar">Pick an avatar</p>
+    <div class="avatar-grid" id="avatarGrid"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="profileCancel" type="button" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="profileSave" type="button" data-i18n="save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Game overlay -->
+<div class="game-overlay" id="gameOverlay" hidden>
+  <div class="game-bar">
+    <span class="game-bar-title" id="gameBarTitle">Game</span>
+    <span class="game-bar-coins"><span aria-hidden="true">🪙</span> <span id="overlayCoins">0</span></span>
+    <button class="game-close" id="gameClose" type="button" aria-label="Close game">✕ <span data-i18n="close">Close</span></button>
+  </div>
+  <iframe id="gameFrame" title="Game" allow="autoplay; fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock"></iframe>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

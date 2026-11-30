@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1A1446">
+<title>Kathmandu Vice — Nepal Games Hub</title>
+<style>
+:root{
+  --indigo:#1A1446; --saffron:#FF9933; --gold:#D4AF37; --cream:#FFF6E8; --ink:#241F3E;
+  --panel:rgba(26,20,70,.92); --panel2:rgba(26,20,70,.78);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--indigo);color:var(--cream);
+  font-family:"Noto Sans Devanagari","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  -webkit-user-select:none;user-select:none;touch-action:none}
+#game{position:absolute;inset:0}
+#game canvas{display:block;width:100%;height:100%}
+button{font:inherit;cursor:pointer;color:inherit;border:0}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;inset:0 0 auto 0;z-index:5;pointer-events:none;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 0}
+.hud-box{background:var(--panel2);border:1px solid rgba(212,175,55,.45);border-radius:12px;
+  padding:8px 12px;backdrop-filter:blur(2px)}
+#missionName{font-weight:800;font-size:13px;letter-spacing:.04em;color:var(--gold)}
+#objective{font-size:11px;opacity:.92;margin-top:2px;max-width:46vw;line-height:1.35}
+#timer{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+#timer.warn{color:#ff5b5b;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.45}}
+#progressWrap{margin-top:6px;width:170px;max-width:34vw;height:8px;border-radius:99px;background:rgba(255,246,232,.18);overflow:hidden}
+#progressBar{height:100%;width:0%;background:linear-gradient(90deg,var(--saffron),var(--gold));border-radius:99px;transition:width .2s linear}
+.hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#wanted{font-size:15px;letter-spacing:.1em;color:#ffcf3f;text-shadow:0 1px 4px #000}
+#wanted .dim{color:rgba(255,246,232,.28)}
+#speedBox{text-align:right}
+#speed{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+#speed small{font-size:10px;opacity:.7;font-weight:400}
+#boostWrap{margin-top:5px;width:120px;height:7px;border-radius:99px;background:rgba(255,246,232,.18);overflow:hidden}
+#boostBar{height:100%;width:100%;background:var(--saffron)}
+#boostLabel{font-size:9px;letter-spacing:.18em;opacity:.75;margin-top:3px}
+.hud-tools{display:flex;gap:6px;pointer-events:auto}
+.hud-tools button{width:38px;height:38px;border-radius:50%;background:var(--panel2);
+  border:1px solid rgba(212,175,55,.45);font-size:17px;line-height:1}
+#toast{position:absolute;top:calc(76px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;
+  pointer-events:none;font-weight:800;font-size:15px;color:var(--gold);text-shadow:0 2px 8px #000;
+  opacity:0;transition:opacity .25s;white-space:nowrap}
+#toast.show{opacity:1}
+
+/* ---------- Touch controls ---------- */
+#touch{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;
+  align-items:flex-end;padding:0 14px calc(14px + env(safe-area-inset-bottom));pointer-events:none}
+#touch .cluster{display:flex;gap:10px;pointer-events:auto}
+.tbtn{min-width:64px;height:64px;border-radius:18px;background:var(--panel2);
+  border:2px solid rgba(255,246,232,.35);font-size:26px;color:var(--cream)}
+.tbtn:active{background:var(--saffron);color:var(--indigo)}
+.tbtn.small{min-width:64px;font-size:12px;font-weight:800;letter-spacing:.08em}
+#btnBoost{border-color:var(--saffron);color:var(--saffron)}
+#btnBoost:active{background:var(--saffron);color:var(--indigo)}
+@media(pointer:fine){#touch{display:none}}
+@media(max-width:640px){
+  #hud{padding-left:8px;padding-right:8px;gap:6px}
+  .hud-box{padding:6px 8px}
+  #objective{max-width:44vw;font-size:10.5px}
+  #missionName{font-size:12px}
+  #progressWrap{width:110px}
+  #timer{font-size:16px}
+  #speed{font-size:16px}
+  #speed small{font-size:9px}
+  #boostWrap{width:84px}
+  #boostLabel{font-size:8px}
+  #wanted{font-size:13px}
+  .hud-tools{gap:4px}
+  .hud-tools button{width:32px;height:32px;font-size:14px}
+  .tbtn{min-width:58px;height:58px;font-size:23px}
+}
+
+/* ---------- Overlays (menu / results / pause) ---------- */
+.overlay{position:absolute;inset:0;z-index:10;overflow-y:auto;background:rgba(12,8,38,.55)}
+.overlay-inner{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));text-align:center}
+#menu{background:linear-gradient(180deg,rgba(26,20,70,.25) 0%,rgba(26,20,70,.55) 45%,rgba(26,20,70,.94) 100%)}
+#menuBg{position:absolute;inset:0;background:url('./cover.png') center 32%/cover no-repeat;z-index:-1}
+.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.28em;text-transform:uppercase}
+h1{font-size:clamp(32px,6.5vw,52px);line-height:.95;margin:6px 0 4px;color:var(--cream);
+  text-shadow:0 3px 0 rgba(0,0,0,.35),0 8px 30px rgba(0,0,0,.6)}
+h1 .vice{color:var(--saffron)}
+.tagline{font-size:13.5px;line-height:1.5;opacity:.94;max-width:520px;margin:0 0 4px}
+.coins-line{font-size:13px;color:var(--gold);font-weight:700;margin:2px 0 10px}
+.coins-line b{font-size:16px}
+.missions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(680px,100%)}
+.mission{background:var(--panel);border:1px solid rgba(212,175,55,.5);border-radius:16px;
+  padding:11px 13px;text-align:left;transition:transform .15s,border-color .15s;position:relative}
+.mission:hover{transform:translateY(-2px);border-color:var(--saffron)}
+.mission h3{margin:0 0 4px;font-size:16px;color:var(--cream)}
+.mission h3 .num{color:var(--saffron)}
+.mission p{margin:0 0 8px;font-size:12.5px;line-height:1.5;opacity:.9}
+.mission .meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mission .dur{font-size:11px;opacity:.75}
+.mission .best{color:var(--gold);font-size:14px;letter-spacing:.08em}
+.mission .play{margin-top:10px;width:100%;padding:11px;border-radius:10px;background:var(--saffron);
+  color:var(--indigo);font-weight:800;letter-spacing:.06em;font-size:13px}
+.mission .play:active{transform:scale(.98)}
+.menu-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+.chip-btn{padding:9px 15px;border-radius:99px;background:var(--panel2);border:1px solid rgba(255,246,232,.35);
+  font-size:13px;font-weight:700}
+.hint{font-size:11.5px;opacity:.75;margin-top:8px;line-height:1.5;max-width:560px}
+@media(max-width:640px){.missions{grid-template-columns:1fr}.mission p{font-size:13px}}
+
+/* result screens */
+.card{background:var(--panel);border:1px solid rgba(212,175,55,.55);border-radius:20px;
+  padding:26px 26px 22px;width:min(460px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card h2{margin:0 0 4px;font-size:30px}
+.card h2.fail{color:#ff8a7a}.card h2.win{color:var(--gold)}
+.stars{font-size:44px;letter-spacing:.12em;color:var(--gold);margin:8px 0 4px;min-height:56px}
+.stars .off{color:rgba(255,246,232,.22)}
+.stars .pop{display:inline-block;animation:pop .45s cubic-bezier(.2,2.2,.4,1) both}
+.stars .pop:nth-child(2){animation-delay:.18s}.stars .pop:nth-child(3){animation-delay:.36s}
+@keyframes pop{from{transform:scale(0) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.result-line{font-size:14px;line-height:1.6;opacity:.95;margin:4px 0}
+.coins-earned{font-size:17px;color:var(--gold);font-weight:800;margin:8px 0 2px}
+.btn-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;justify-content:center}
+.btn-primary{padding:13px 22px;border-radius:12px;background:var(--saffron);color:var(--indigo);
+  font-weight:800;letter-spacing:.05em}
+.btn-ghost{padding:13px 22px;border-radius:12px;background:rgba(255,246,232,.12);
+  border:1px solid rgba(255,246,232,.35);font-weight:700}
+#pauseCard .btn-row{margin-top:14px}
+
+/* rotate prompt */
+#rotate{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+  background:rgba(12,8,38,.82);text-align:center;padding:20px}
+#rotate .box{max-width:340px}
+#rotate .phone{font-size:52px;display:block;margin-bottom:10px;animation:tilt 1.6s ease-in-out infinite}
+@keyframes tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+#rotate h2{margin:0 0 8px;font-size:22px}
+#rotate p{font-size:13.5px;line-height:1.6;opacity:.9;margin:0 0 16px}
+</style>
+</head>
+<body>
+<div id="game" aria-label="Kathmandu Vice game field"></div>
+
+<!-- HUD -->
+<div id="hud" hidden>
+  <div class="hud-box">
+    <div id="missionName">—</div>
+    <div id="objective">—</div>
+    <div id="progressWrap"><div id="progressBar"></div></div>
+  </div>
+  <div class="hud-box" style="text-align:center;min-width:86px">
+    <div id="timer">0:00</div>
+    <div style="font-size:9px;letter-spacing:.2em;opacity:.7" id="timerLabel">TIME LEFT</div>
+  </div>
+  <div class="hud-right">
+    <div class="hud-box" id="speedBox">
+      <span id="speed">0</span> <small id="speedUnit">km/h</small>
+      <div id="boostWrap"><div id="boostBar"></div></div>
+      <div id="boostLabel">BOOST</div>
+    </div>
+    <div class="hud-box" style="padding:6px 10px"><span id="wanted">☆☆☆☆☆</span></div>
+    <div class="hud-tools">
+      <button id="btnMute" aria-label="Mute sound">🔊</button>
+      <button id="btnLang" aria-label="Switch language">ने</button>
+      <button id="btnPause" aria-label="Pause">⏸</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<!-- Touch controls -->
+<nav id="touch" aria-label="Driving controls" hidden>
+  <div class="cluster">
+    <button class="tbtn" id="btnLeft" aria-label="Steer left">◀</button>
+    <button class="tbtn" id="btnRight" aria-label="Steer right">▶</button>
+  </div>
+  <div class="cluster">
+    <button class="tbtn small" id="btnBrake" aria-label="Brake">BRAKE</button>
+    <button class="tbtn small" id="btnBoost" aria-label="Boost">BOOST</button>
+  </div>
+</nav>
+
+<!-- Menu / mission select -->
+<section class="overlay" id="menu" aria-label="Mission select">
+  <div id="menuBg"></div>
+  <div class="overlay-inner">
+    <div class="eyebrow" id="eyebrow">Nepal Games Hub · Old City Courier</div>
+    <h1>KATHMANDU<br><span class="vice">VICE</span></h1>
+    <p class="tagline" id="tagline"></p>
+    <div class="coins-line"><span id="coinsLabel">Coins</span>: <b id="coinsVal">0</b> 🪙 · <span id="greet"></span></div>
+    <div class="missions" id="missionList"></div>
+    <div class="menu-row">
+      <button class="chip-btn" id="menuLang">🌐 नेपाली</button>
+      <button class="chip-btn" id="menuSound">🔊 <span id="menuSoundLabel">Sound on</span></button>
+      <button class="chip-btn" id="menuExit">← <span id="menuExitLabel">Hub</span></button>
+    </div>
+    <p class="hint" id="howto"></p>
+  </div>
+</section>
+
+<!-- Win screen -->
+<section class="overlay" id="winScreen" hidden>
+  <div class="overlay-inner"><div class="card">
+    <h2 class="win" id="winTitle">Delivery complete!</h2>
+    <div class="stars" id="winStars"></div>
+    <p class="result-line" id="winDetail"></p>
+    <div class="coins-earned" id="winCoins"></div>
+    <p class="result-line" id="winScore" style="opacity:.8"></p>
+    <div class="btn-row">
+      <button class="btn-primary" id="btnReplay">↻ <span>Replay</span></button>
+      <button class="btn-ghost" id="btnWinMissions">Missions</button>
+      <button class="btn-ghost" id="btnWinExit">Hub</button>
+    </div>
+  </div></div>
+</section>
+
+<!-- Fail screen -->
+<section class="overlay" id="failScreen" hidden>
+  <div class="overlay-inner"><div class="card">
+    <h2 class="fail" id="failTitle">Run failed</h2>
+    <p class="result-line" id="failDetail"></p>
+    <div class="btn-row">
+      <button class="btn-primary" id="btnRetry">↻ <span>Try again</span></button>
+      <button class="btn-ghost" id="btnFailMissions">Missions</button>
+      <button class="btn-ghost" id="btnFailExit">Hub</button>
+    </div>
+  </div></div>
+</section>
+
+<!-- Pause screen -->
+<section class="overlay" id="pauseScreen" hidden>
+  <div class="overlay-inner"><div class="card" id="pauseCard">
+    <h2 id="pauseTitle">Paused</h2>
+    <p class="result-line" id="pauseDetail"></p>
+    <div class="btn-row">
+      <button class="btn-primary" id="btnResume">▶ <span>Resume</span></button>
+      <button class="btn-ghost" id="btnPauseRestart">Restart</button>
+      <button class="btn-ghost" id="btnPauseMissions">Missions</button>
+    </div>
+  </div></div>
+</section>
+
+<!-- Rotate prompt (portrait phones) -->
+<div id="rotate" hidden>
+  <div class="box">
+    <span class="phone">📱</span>
+    <h2 id="rotateTitle">Turn your phone sideways</h2>
+    <p id="rotateText">Kathmandu Vice drives best in landscape. Rotate your phone for the full old-city view.</p>
+    <button class="btn-primary" id="btnRotatePlay">Play in portrait anyway</button>
+  </div>
+</div>
+
+<script src="./three-r147.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   KATHMANDU VICE — Nepal Games Hub
+   Remixed driving core: OpenGame "neon-drift" (Apache 2.0) — the
+   template ships as 2D canvas, NOT Three.js (verified 2026-11-30), so
+   its traffic-weaving / boost / near-miss mechanics were re-implemented
+   here on a real Three.js (r147, MIT) 3D old-city street. All art,
+   city, missions, wanted level, language and hub wiring are original.
+   See ATTRIBUTION.md. No external dependencies at runtime; works offline.
+   ===================================================================== */
+
+/* ---------------- i18n ---------------- */
+const STR = {
+en:{
+  eyebrow:'Nepal Games Hub · Old City Courier',
+  tagline:'You are Ramesh the courier, racing a trusty rickshaw through the old city at dusk. Deliver parcels, dodge the traffic, mind the police — and never keep Kathmandu waiting.',
+  coins:'Coins', greetGuest:'Namaste, Guest!',
+  howto:'Steer: ← → or A / D · Boost: ↑ / W / Space (hold) · Brake: ↓ / S · Touch: ◀ ▶ buttons + BOOST · P pause · R restart. Near misses refill boost. The faster and wilder you drive, the more the police notice you.',
+  play:'Play', best:'Best', mins:'min',
+  m1name:'Parcel Dash', m1place:'Durbar Square',
+  m1desc:'Deliver the parcel across the old city before the clock runs out. Weave through traffic — every crash costs you precious seconds.',
+  m2name:'Checkpoint Escape', m2place:'Thamel to Boudha',
+  m2desc:'The police have set up checkpoints! Survive the run without getting caught. Getting caught ends the run — keep your distance and stay cool.',
+  m3name:'Follow That Rickshaw', m3place:'Old-city tail',
+  m3desc:'Tail the blue rickshaw to its stop. Stay close but do not bump it — lose it for too long and the trail goes cold.',
+  m4name:'Festival Parcel Dash', m4place:'Indra Jatra evening',
+  m4desc:'Festival night in the old city: crowds, marigold petals, music — and a parcel that must arrive on time. Dense traffic, short clock.',
+  timeLeft:'TIME LEFT', timeUp:'TIME', boost:'BOOST',
+  obj1:'Deliver to Durbar Square', obj2:'Escape — do not get caught!', obj3:'Stay on the blue rickshaw’s tail', obj4:'Deliver before the festival ends',
+  nearMiss:'Close call! +boost', crash:'Crash! Careful!', caught:'Caught by police!',
+  lostTail:'You lost the rickshaw…', tooClose:'Too close — back off!',
+  win1:'Parcel delivered!', win2:'You escaped the checkpoints!', win3:'You tailed it all the way!', win4:'Festival delivery done!',
+  winDetail1:'Delivered with {t} to spare.', winDetail2:'Survived the whole chase with {c} crash(es).',
+  winDetail3:'You stayed on its tail {p}% of the time.', winDetail4:'Delivered with {t} to spare on festival night.',
+  failTime:'Out of time — the parcel never arrived.', failCaught:'The police caught you at the checkpoint.',
+  failCrash:'Too many bumps — the rickshaw needs a rest.', failLost:'The rickshaw vanished into the old city.',
+  stars:'stars', coinsEarned:'+{n} coins earned', score:'Score: {n}',
+  replay:'Replay', retry:'Try again', missions:'Missions', hub:'Hub', resume:'Resume', restart:'Restart',
+  paused:'Paused', pauseDetail:'The old city waits for no one — except right now.',
+  rotateTitle:'Turn your phone sideways', rotateText:'Kathmandu Vice drives best in landscape. Rotate your phone for the full old-city view.',
+  playAnyway:'Play in portrait anyway',
+  soundOn:'Sound on', soundOff:'Sound off',
+  time:'Time', perfect:'Perfect tail', crashes:'Crashes', nearMisses:'Near misses',
+},
+ne:{
+  eyebrow:'नेपाल गेम्स हब · पुरानो सहर कुरियर',
+  tagline:'तपाईं कुरियर रमेश हुनुहुन्छ — साँझपख पुरानो सहरमा भरपर्दो रिक्सामा पार्सल पुर्‍याउँदै। ट्राफिक छल्नुहोस्, प्रहरीबाट जोगिनुहोस् — र काठमाडौंलाई कहिल्यै पर्खाउनुहोस्।',
+  coins:'सिक्का', greetGuest:'नमस्ते, अतिथि!',
+  howto:'स्टियर: ← → वा A / D · बूस्ट: ↑ / W / Space (थिचेर) · ब्रेक: ↓ / S · टच: ◀ ▶ बटन + BOOST · P रोक्नुहोस् · R फेरि। नजिकबाट छल्दा बूस्ट भरिन्छ। जति छिटो र उग्र चलाउनुहुन्छ, प्रहरीले त्यति नै ध्यान दिन्छ।',
+  play:'खेल्नुहोस्', best:'उत्तम', mins:'मिनेट',
+  m1name:'पार्सल दौड', m1place:'दरबार स्क्वायर',
+  m1desc:'समय सकिनुअघि पुरानो सहर पार गरेर पार्सल पुर्‍याउनुहोस्। ट्राफिक छल्नुहोस् — हरेक ठोक्काइले बहुमूल्य सेकेन्ड खान्छ।',
+  m2name:'चेकपोस्ट छलाइ', m2place:'ठमेलदेखि बौद्ध',
+  m2desc:'प्रहरीले चेकपोस्ट राखेको छ! नसमातिई दौड पूरा गर्नुहोस्। समातिनुभयो भने दौड सकिन्छ — दूरी कायम राख्नुहोस्।',
+  m3name:'त्यो रिक्सा पछ्याउनुहोस्', m3place:'पुरानो सहरमा पछि लाग्नुहोस्',
+  m3desc:'निलो रिक्सालाई उसको स्टपसम्म पछ्याउनुहोस्। नजिकै बस्नुहोस् तर नठोक्नुहोस् — धेरैबेर हराउनुभयो भने सुराग चिसो हुन्छ।',
+  m4name:'चाडपर्व पार्सल दौड', m4place:'इन्द्रजात्रा साँझ',
+  m4desc:'चाडपर्वको रात: भीड, सयपत्रीका पात, संगीत — र समयमै पुग्नुपर्ने पार्सल। बाक्लो ट्राफिक, छोटो समय।',
+  timeLeft:'बाँकी समय', timeUp:'समय', boost:'बूस्ट',
+  obj1:'दरबार स्क्वायरमा पुर्‍याउनुहोस्', obj2:'भाग्नुहोस् — नसमातिनुहोस्!', obj3:'निलो रिक्साको पछि लाग्नुहोस्', obj4:'चाड सकिनुअघि पुर्‍याउनुहोस्',
+  nearMiss:'बालबाल बाँच्नुभयो! +बूस्ट', crash:'ठोक्कियो! होसियार!', caught:'प्रहरीले समात्यो!',
+  lostTail:'रिक्सा हरायो…', tooClose:'धेरै नजिक — पछि हट्नुहोस्!',
+  win1:'पार्सल पुर्‍यो!', win2:'चेकपोस्टबाट भाग्नुभयो!', win3:'अन्त्यसम्म पछ्याउनुभयो!', win4:'चाडको डेलिभरी पूरा!',
+  winDetail1:'{t} समय बाँकी रहँदै पुर्‍याइयो।', winDetail2:'{c} ठोक्काइसहित पूरै पछि लाग्नुभयो।',
+  winDetail3:'{p}% समय उसको पछि नै रहनुभयो।', winDetail4:'चाडको रात {t} समय बाँकी रहँदै पुर्‍याइयो।',
+  failTime:'समय सकियो — पार्सल पुगेन।', failCaught:'चेकपोस्टमा प्रहरीले समात्यो।',
+  failCrash:'धेरै ठोक्काइ — रिक्सालाई आराम चाहियो।', failLost:'रिक्सा पुरानो सहरमा हरायो।',
+  stars:'तारा', coinsEarned:'+{n} सिक्का पाउनुभयो', score:'स्कोर: {n}',
+  replay:'फेरि खेल्नुहोस्', retry:'फेरि प्रयास गर्नुहोस्', missions:'मिसनहरू', hub:'हब', resume:'जारी राख्नुहोस्', restart:'फेरि सुरु',
+  paused:'रोकियो', pauseDetail:'पुरानो सहर कसैलाई पर्खँदैन — अहिले बाहेक।',
+  rotateTitle:'फोन तेर्सो पार्नुहोस्', rotateText:'काठमाडौं भाइस ल्यान्डस्केपमा राम्रो चल्छ। पुरानो सहरको पूरा दृश्यका लागि फोन घुमाउनुहोस्।',
+  playAnyway:'पोर्ट्रेटमै खेल्नुहोस्',
+  soundOn:'ध्वनि खोल्नुहोस्', soundOff:'ध्वनि बन्द गर्नुहोस्',
+  time:'समय', perfect:'उत्तम पछि', crashes:'ठोक्काइ', nearMisses:'नजिकको छलाइ',
+}};
+let lang = 'en';
+const t = k => (STR[lang] && STR[lang][k]) || STR.en[k] || k;
+const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (o[k] !== undefined ? o[k] : '{' + k + '}'));
+
+/* ---------------- missions ---------------- */
+const MISSIONS = {
+  delivery:{ id:'delivery', goal:1400, limit:150, traffic:1.0, police:true,  name:'m1name', place:'m1place', desc:'m1desc', obj:'obj1', win:'win1', detail:'winDetail1', stars3:50, stars2:25 },
+  escape:  { id:'escape',   goal:0,    limit:120, traffic:1.05, police:true, name:'m2name', place:'m2place', desc:'m2desc', obj:'obj2', win:'win2', detail:'winDetail2' },
+  follow:  { id:'follow',   goal:1200, limit:180, traffic:0.7, police:false,name:'m3name', place:'m3place', desc:'m3desc', obj:'obj3', win:'win3', detail:'winDetail3' },
+  festival:{ id:'festival', goal:1300, limit:135, traffic:1.45, police:true,  name:'m4name', place:'m4place', desc:'m4desc', obj:'obj4', win:'win4', detail:'winDetail4', stars3:45, stars2:20 },
+};
+const COINS_FOR_STARS = { 1:10, 2:20, 3:30 };
+const GAME_ID = 'kathmandu-vice';
+
+/* ---------------- bridge (BRIDGE.md) ---------------- */
+const standalone = (window.self === window.top);
+let profile = { nickname:'Guest', avatar:'lotus' };
+let coins = 0;
+try { coins = parseInt(localStorage.getItem('ngh_coins') || '0', 10) || 0; } catch(e) {}
+function post(msg){ try { parent.postMessage(Object.assign({ ngh:true, game:GAME_ID }, msg), '*'); } catch(e) {} }
+function awardCoins(amount, reason){
+  coins += amount;
+  try { localStorage.setItem('ngh_coins', String(coins)); } catch(e) {}
+  post({ type:'coins', amount, reason });
+  const el = document.getElementById('coinsVal'); if (el) el.textContent = coins;
+}
+function submitScore(score, meta){
+  try {
+    const key = 'ngh_scores_' + GAME_ID;
+    const arr = JSON.parse(localStorage.getItem(key) || '[]');
+    arr.push({ nickname: profile.nickname || 'Guest', score, meta, date: new Date().toISOString() });
+    localStorage.setItem(key, JSON.stringify(arr));
+  } catch(e) {}
+  post({ type:'score', score, meta });
+}
+window.addEventListener('message', e => {
+  const d = e.data || {};
+  if (!d.ngh) return;
+  if (d.type === 'lang' && (d.lang === 'en' || d.lang === 'ne')) { lang = d.lang; renderAll(); }
+  if (d.type === 'profile') { profile = { nickname: d.nickname || 'Guest', avatar: d.avatar || 'lotus', coins: d.coins }; renderAll(); }
+});
+function bestStars(mid){
+  try { return parseInt(localStorage.getItem('ngh_best_' + GAME_ID + '_' + mid) || '0', 10) || 0; } catch(e) { return 0; }
+}
+function saveBest(mid, stars){
+  try { if (stars > bestStars(mid)) localStorage.setItem('ngh_best_' + GAME_ID + '_' + mid, String(stars)); } catch(e) {}
+}
+
+/* ---------------- audio (Web Audio only, optional) ---------------- */
+let audioCtx = null, muted = false, engineOsc = null, engineGain = null;
+function wakeAudio(){
+  if (!audioCtx) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = new AC();
+      engineOsc = audioCtx.createOscillator(); engineGain = audioCtx.createGain();
+      engineOsc.type = 'sawtooth'; engineOsc.frequency.value = 55; engineGain.gain.value = 0;
+      const filt = audioCtx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 320;
+      engineOsc.connect(filt); filt.connect(engineGain); engineGain.connect(audioCtx.destination);
+      engineOsc.start();
+    } catch(e) {}
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+}
+function tone(freq, dur, type, vol, slideTo){
+  if (!audioCtx || muted || audioCtx.state !== 'running') return;
+  try {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain(), now = audioCtx.currentTime;
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, now);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+    g.gain.setValueAtTime(vol || .05, now); g.gain.exponentialRampToValueAtTime(.001, now + dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + dur + .02);
+  } catch(e) {}
+}
+function setEngine(speedNorm, boosting){
+  if (!engineGain || !audioCtx) return;
+  const target = (muted || state !== 'playing') ? 0 : .018 + speedNorm * .03 + (boosting ? .012 : 0);
+  engineGain.gain.setTargetAtTime(target, audioCtx.currentTime, .1);
+  if (engineOsc) engineOsc.frequency.setTargetAtTime(55 + speedNorm * 70 + (boosting ? 35 : 0), audioCtx.currentTime, .1);
+}
+function jingle(){
+  if (!audioCtx || muted) return;
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .22, 'triangle', .06), i * 130));
+}
+function updateMuteBtns(){
+  const b = document.getElementById('btnMute'); if (b) b.textContent = muted ? '🔇' : '🔊';
+  const l = document.getElementById('menuSoundLabel'); if (l) l.textContent = muted ? t('soundOff') : t('soundOn');
+  const mb = document.getElementById('menuSound'); if (mb) mb.childNodes[0].textContent = (muted ? '🔇 ' : '🔊 ');
+}
+
+/* ---------------- Three.js scene: dusk old city ---------------- */
+const LANES = [-3.6, 0, 3.6];
+const ROAD_HALF = 5.6;
+let renderer, scene, camera, clock;
+let camY = 4.4, camZ = -9;
+function updateCameraForAspect(){
+  const a = window.innerWidth / Math.max(1, window.innerHeight);
+  if (a < 0.8) { camera.fov = 80; camY = 5.6; camZ = -12.5; }       // portrait phone: pull back, widen
+  else if (a < 1.1) { camera.fov = 70; camY = 4.9; camZ = -10.5; }  // squarish
+  else { camera.fov = 62; camY = 4.4; camZ = -9; }                  // landscape / desktop
+  camera.aspect = a;
+  camera.updateProjectionMatrix();
+}
+let player, playerBody, headlightL, headlightR;
+let segments = [], traffic = [], policeCars = [], target = null, petals = [], dust = [];
+let skyMesh;
+
+function makeCanvas(w, h, draw){
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 4;
+  return tex;
+}
+/* Newari brick + timber lattice windows, procedural */
+function buildingTexture(base, trim){
+  return makeCanvas(256, 256, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(0,0,0,.12)';
+    for (let y = 0; y < h; y += 16) for (let x = (y / 16 % 2) * 16; x < w; x += 32) g.fillRect(x, y, 30, 2);
+    g.fillStyle = 'rgba(255,255,255,.05)';
+    for (let i = 0; i < 40; i++) g.fillRect(Math.random() * w, Math.random() * h, 20 + Math.random() * 30, 3);
+    // timber lattice windows
+    for (const wy of [36, 108, 180]) for (const wx of [28, 104, 180]) {
+      g.fillStyle = '#2a1a10'; g.fillRect(wx - 4, wy - 4, 56, 64);
+      g.fillStyle = trim; g.fillRect(wx, wy, 48, 56);
+      g.fillStyle = '#e0a44a'; g.fillRect(wx + 4, wy + 4, 40, 48);
+      g.strokeStyle = '#3a2412'; g.lineWidth = 4;
+      for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(wx + i * 12, wy + 4); g.lineTo(wx + i * 12, wy + 52); g.stroke(); }
+      for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(wx + 4, wy + i * 16); g.lineTo(wx + 44, wy + i * 16); g.stroke(); }
+      g.strokeStyle = '#2a1a10'; g.lineWidth = 5; g.strokeRect(wx - 4, wy - 4, 56, 64);
+    }
+    // carved strut band under roof
+    g.fillStyle = '#3a2412'; g.fillRect(0, 0, w, 14);
+    g.fillStyle = '#D4AF37';
+    for (let x = 8; x < w; x += 24) { g.beginPath(); g.moveTo(x, 14); g.lineTo(x + 8, 14); g.lineTo(x + 4, 24); g.fill(); }
+  });
+}
+const BUILDING_TEX = [
+  buildingTexture('#8a4a2e', '#6b3a1e'),
+  buildingTexture('#7a3f26', '#5d2f1a'),
+  buildingTexture('#96522f', '#7a4020'),
+  buildingTexture('#6e3a2c', '#54301f'),
+];
+function roadTexture(){
+  return makeCanvas(256, 256, (g, w, h) => {
+    g.fillStyle = '#3a3348'; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,255,255,.04)';
+    for (let i = 0; i < 300; i++) g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+    g.fillStyle = '#c8b890'; // cobble-ish edge lines
+    g.fillRect(6, 0, 4, h); g.fillRect(w - 10, 0, 4, h);
+    g.fillStyle = '#e8d27a'; // centre dashes
+    g.fillRect(w / 2 - 3, 20, 6, 90);
+    g.fillStyle = 'rgba(255,255,255,.55)';
+    g.fillRect(w / 4 - 2, 20, 4, 90); g.fillRect((3 * w) / 4 - 2, 20, 4, 90);
+  });
+}
+function skyTexture(){
+  return makeCanvas(16, 512, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, '#120e33'); gr.addColorStop(.42, '#4b2a6b');
+    gr.addColorStop(.62, '#c65a3c'); gr.addColorStop(.75, '#ff9933');
+    gr.addColorStop(.82, '#ffd98a'); gr.addColorStop(1, '#2a1a4e');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+}
+function flagTexture(){
+  return makeCanvas(256, 32, (g, w, h) => {
+    const cols = ['#3b82f6', '#f8f8f8', '#e11d48', '#22c55e', '#facc15'];
+    for (let i = 0; i < 10; i++) { g.fillStyle = cols[i % 5]; g.fillRect(i * 26 + 2, 2, 22, 24); }
+  });
+}
+
+function box(w, h, d, color, x, y, z, opts){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d),
+    new THREE.MeshLambertMaterial(Object.assign({ color }, opts || {})));
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function cyl(rt, rb, h, color, x, y, z, seg){
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 12),
+    new THREE.MeshLambertMaterial({ color }));
+  m.position.set(x, y, z); m.castShadow = true;
+  return m;
+}
+
+/* Player: saffron auto-rickshaw */
+function buildRickshaw(bodyColor, canopyColor){
+  const g = new THREE.Group();
+  const body = box(1.7, .8, 2.6, bodyColor, 0, .75, 0); g.add(body);
+  const nose = box(1.3, .55, .7, bodyColor, 0, .62, 1.55); g.add(nose);
+  const canopy = box(1.75, .12, 2.2, canopyColor, 0, 1.85, -.2); g.add(canopy);
+  for (const sx of [-.8, .8]) for (const sz of [-1.1, .5]) {
+    const post = box(.09, .7, .09, 0x3a2412, sx, 1.5, sz); g.add(post);
+  }
+  const seat = box(1.5, .35, .9, 0x7a2e1d, 0, 1.05, -.6); g.add(seat);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.14, 10, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffe9a8 })); lamp.position.set(0, .75, 1.95); g.add(lamp);
+  for (const [wx, wz] of [[-.85, 1.15], [.85, 1.15], [-.85, -1.05], [.85, -1.05]]) {
+    const wheel = cyl(.34, .34, .18, 0x14101c, wx, .34, wz, 14);
+    wheel.rotation.z = Math.PI / 2; g.add(wheel);
+  }
+  // marigold garland on the front
+  const gar = new THREE.Mesh(new THREE.TorusGeometry(.32, .07, 6, 12),
+    new THREE.MeshLambertMaterial({ color: 0xff9933 }));
+  gar.position.set(0, .95, 1.92); g.add(gar);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+function buildCar(color, isTaxi){
+  const g = new THREE.Group();
+  const body = box(1.8, .7, 3.6, color, 0, .7, 0); g.add(body);
+  const cabin = box(1.6, .6, 1.9, 0x1c2440, 0, 1.3, -.2); g.add(cabin);
+  const roof = box(1.65, .08, 1.9, color, 0, 1.62, -.2); g.add(roof);
+  if (isTaxi) { const sign = box(.7, .16, .3, 0xffd23f, 0, 1.72, -.2); g.add(sign); }
+  for (const sx of [-.75, .75]) for (const sz of [-1.35, 1.35]) {
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .2, 12),
+      new THREE.MeshBasicMaterial({ color: 0xffe9a8 }));
+    t.position.set(sx, .55, sz > 0 ? 1.85 : -1.85); g.add(t);
+  }
+  for (const [wx, wz] of [[-.9, 1.25], [.9, 1.25], [-.9, -1.25], [.9, -1.25]]) {
+    const wheel = cyl(.36, .36, .2, 0x14101c, wx, .36, wz, 14);
+    wheel.rotation.z = Math.PI / 2; g.add(wheel);
+  }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+function buildBike(color){
+  const g = new THREE.Group();
+  const body = box(.55, .55, 1.9, color, 0, .75, 0); g.add(body);
+  const rider = box(.5, .7, .5, 0x2b4a7a, 0, 1.3, -.3); g.add(rider);
+  const helm = new THREE.Mesh(new THREE.SphereGeometry(.26, 10, 8),
+    new THREE.MeshLambertMaterial({ color: 0xff9933 })); helm.position.set(0, 1.8, -.3); g.add(helm);
+  for (const wz of [1.0, -1.0]) {
+    const wheel = cyl(.32, .32, .1, 0x14101c, 0, .32, wz, 12);
+    wheel.rotation.z = Math.PI / 2; g.add(wheel);
+  }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+function buildPoliceCar(){
+  const g = buildCar(0x1d4ed8, false);
+  const bar = box(1.0, .14, .3, 0xffffff, 0, 1.72, -.2); g.add(bar);
+  const r = box(.42, .16, .32, 0xff2222, -.24, 1.74, -.2); g.add(r);
+  const b = box(.42, .16, .32, 0x2244ff, .24, 1.74, -.2); g.add(b);
+  g.userData.lightR = r; g.userData.lightB = b;
+  return g;
+}
+/* Stupa landmark: white dome + gold spire + painted eyes */
+function buildStupa(){
+  const g = new THREE.Group();
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(3.2, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshLambertMaterial({ color: 0xf5efe0 }));
+  dome.position.y = .2; dome.castShadow = true; g.add(dome);
+  const harmika = box(1.6, 1.1, 1.6, 0xd4af37, 0, 3.9, 0); g.add(harmika);
+  const eye = new THREE.Mesh(new THREE.PlaneGeometry(.5, .28),
+    new THREE.MeshBasicMaterial({ color: 0x1a1446 }));
+  eye.position.set(-.4, 4.1, .82); g.add(eye);
+  const eye2 = eye.clone(); eye2.position.x = .4; g.add(eye2);
+  const spire = new THREE.Mesh(new THREE.ConeGeometry(1.0, 3.4, 4),
+    new THREE.MeshLambertMaterial({ color: 0xd4af37 }));
+  spire.position.y = 6.1; spire.rotation.y = Math.PI / 4; spire.castShadow = true; g.add(spire);
+  const base = cyl(3.9, 4.3, .7, 0x8a4a2e, 0, .35, 0, 8); g.add(base);
+  return g;
+}
+
+function buildSegment(index){
+  const g = new THREE.Group();
+  const roadTex = roadTexture();
+  roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping; roadTex.repeat.set(1, 2);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_HALF * 2 + 1.2, 40),
+    new THREE.MeshLambertMaterial({ map: roadTex }));
+  road.rotation.x = -Math.PI / 2; road.position.y = 0; road.receiveShadow = true; g.add(road);
+  for (const sx of [-1, 1]) {
+    const walk = box(3.4, .24, 40, 0x6b5a44, sx * (ROAD_HALF + 2.3), .12, 0); walk.receiveShadow = true; g.add(walk);
+    for (let b = 0; b < 2; b++) {
+      const hgt = 7 + ((index * 2 + b + (sx > 0 ? 1 : 0)) % 3) * 2.2;
+      const tex = BUILDING_TEX[(index + b + (sx > 0 ? 2 : 0)) % BUILDING_TEX.length];
+      const bld = new THREE.Mesh(new THREE.BoxGeometry(4.5, hgt, 18),
+        new THREE.MeshLambertMaterial({ map: tex }));
+      bld.position.set(sx * (ROAD_HALF + 5.4), hgt / 2 + .2, -10 + b * 20);
+      bld.castShadow = true; bld.receiveShadow = true; g.add(bld);
+      const roof = box(5.0, .3, 19, 0x4a2410, sx * (ROAD_HALF + 5.4), hgt + .35, -10 + b * 20); g.add(roof);
+    }
+    // street lamp
+    const pole = cyl(.09, .12, 5.4, 0x2a2438, sx * (ROAD_HALF + .9), 2.7, -8 + (index % 2) * 16, 8); g.add(pole);
+    const lampHead = new THREE.Mesh(new THREE.SphereGeometry(.32, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffc46b }));
+    lampHead.position.set(sx * (ROAD_HALF + .9), 5.5, -8 + (index % 2) * 16); g.add(lampHead);
+  }
+  // prayer-flag string across the road every other segment
+  if (index % 2 === 0) {
+    const ft = flagTexture();
+    const flags = new THREE.Mesh(new THREE.PlaneGeometry(11, .8),
+      new THREE.MeshBasicMaterial({ map: ft, side: THREE.DoubleSide, transparent: true }));
+    flags.position.set(0, 6.4, 6); g.add(flags);
+    const line = box(11.4, .05, .05, 0x241f3e, 0, 6.85, 6); g.add(line);
+  }
+  // stupa plaza on the left every 5th segment
+  if (index % 5 === 2) {
+    const stupa = buildStupa();
+    stupa.position.set(-(ROAD_HALF + 9), 0, 4); stupa.scale.setScalar(.9); g.add(stupa);
+  }
+  // marigold garlands on the sidewalk in festival mode are added dynamically
+  g.userData.isFestival = false;
+  return g;
+}
+
+function initThree(){
+  const el = document.getElementById('game');
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  el.appendChild(renderer.domElement);
+
+  scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x2a1a4e, 45, 165);
+  camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, .1, 400);
+  updateCameraForAspect();
+
+  // dusk sky dome
+  const skyTex = skyTexture();
+  skyMesh = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 16),
+    new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }));
+  scene.add(skyMesh);
+  // low sun disc
+  const sun = new THREE.Mesh(new THREE.CircleGeometry(14, 24),
+    new THREE.MeshBasicMaterial({ color: 0xffb347, fog: false }));
+  sun.position.set(-40, 26, 220); sun.lookAt(camera.position); scene.add(sun);
+
+  scene.add(new THREE.HemisphereLight(0x8a6bbf, 0x3a2412, .85));
+  const dir = new THREE.DirectionalLight(0xff9a4d, 1.25);
+  dir.position.set(-18, 26, -14); dir.castShadow = true;
+  dir.shadow.mapSize.set(512, 512);
+  dir.shadow.camera.left = -22; dir.shadow.camera.right = 22;
+  dir.shadow.camera.top = 30; dir.shadow.camera.bottom = -30;
+  dir.shadow.camera.far = 90;
+  scene.add(dir);
+  scene.userData.sunLight = dir;
+
+  for (let i = 0; i < 6; i++) {
+    const seg = buildSegment(i);
+    seg.position.z = 40 + i * 40 - 60;
+    scene.add(seg); segments.push(seg);
+  }
+  player = buildRickshaw(0xff9933, 0xd43d2a);
+  player.position.set(0, 0, 0);
+  // keep the saffron body saturated under the bright dusk lights
+  player.traverse(o => {
+    if (o.isMesh && o.material && o.material.color) {
+      const hex = o.material.color.getHex();
+      if (hex === 0xff9933) o.material.emissive = new THREE.Color(0x7a2d00);
+      if (hex === 0xd43d2a) o.material.emissive = new THREE.Color(0x4d0f08);
+    }
+  });
+  scene.add(player);
+  headlightL = new THREE.PointLight(0xffe9a8, .9, 18); headlightL.position.set(-.7, 1, 2.5);
+  headlightR = new THREE.PointLight(0xffe9a8, .9, 18); headlightR.position.set(.7, 1, 2.5);
+  player.add(headlightL); player.add(headlightR);
+
+  window.addEventListener('resize', () => {
+    updateCameraForAspect();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    checkRotate();
+  });
+  clock = new THREE.Clock();
+}
+
+/* ---------------- game state & loop ---------------- */
+let state = 'menu';           // menu | playing | paused | won | lost
+let mission = null;           // mission config
+let playerX = 0, speed = 0, distance = 0, elapsed = 0, timeLeft = 0;
+let boostFuel = 1, wanted = 0, crashes = 0, nearMisses = 0, caughtCount = 0;
+let invuln = 0, shake = 0, spawnTimer = 1.2, policeTimer = 4;
+let lostTailTime = 0, perfectTime = 0, inPerfect = false;
+let steerVel = 0, roll = 0;
+const keys = new Set();
+const testInput = { left:false, right:false, boost:false, brake:false };
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmtTime = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+function toast(msg, ms){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), ms || 1400);
+}
+function spawnTraffic(){
+  const type = Math.random();
+  let veh, w;
+  if (type < .42) { veh = buildCar([0x3b82f6, 0x9a2e2e, 0x2e7d5b, 0xdddddd][Math.floor(rand(0, 4))], false); w = 1.8; }
+  else if (type < .62) { veh = buildCar(0xf5c542, true); w = 1.8; }
+  else if (type < .82) { veh = buildRickshaw(0x2b6cb0, 0x1d4ed8); w = 1.7; }
+  else { veh = buildBike([0xd43d2a, 0x2e7d5b, 0x6b3fa0][Math.floor(rand(0, 3))]); w = .8; }
+  // Fairness: never block all three lanes far ahead — always leave an escape gap.
+  let lane = LANES[Math.floor(rand(0, 3))];
+  const farAhead = traffic.filter(v => v.position.z > 90 && v.position.z < 170);
+  const counts = LANES.map(lx => farAhead.filter(v => Math.abs(v.position.x - lx) < 1.9).length);
+  if (counts.filter(c => c > 0).length >= 2) {
+    const maxC = Math.max.apply(null, counts);
+    const cands = LANES.filter((lx, i) => counts[i] === maxC);
+    lane = cands[Math.floor(rand(0, cands.length))];
+  }
+  veh.position.set(lane + rand(-.5, .5), 0, 150 + rand(0, 30));
+  veh.userData.speed = rand(7, 12.5);
+  veh.userData.width = w;
+  veh.userData.passed = false;
+  scene.add(veh); traffic.push(veh);
+}
+function spawnPolice(){
+  if (policeCars.length >= 2) return;
+  const p = buildPoliceCar();
+  p.position.set(playerX + rand(-2, 2), 0, -32);
+  p.userData.speed = 0;
+  scene.add(p); policeCars.push(p);
+  tone(620, .3, 'square', .05, 900);
+}
+function spawnPetals(){
+  if (mission.id !== 'festival') return;
+  for (let i = 0; i < 26; i++) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(.28, .2),
+      new THREE.MeshBasicMaterial({ color: Math.random() < .6 ? 0xff9933 : 0xffd23f, side: THREE.DoubleSide }));
+    p.position.set(rand(-9, 9), rand(4, 12), rand(10, 90));
+    p.userData.vy = rand(.8, 1.8); p.userData.spin = rand(-2, 2);
+    scene.add(p); petals.push(p);
+  }
+}
+function clearWorld(){
+  for (const v of traffic) scene.remove(v);
+  for (const p of policeCars) scene.remove(p);
+  for (const p of petals) scene.remove(p);
+  traffic = []; policeCars = []; petals = [];
+  if (target) { scene.remove(target); target = null; }
+}
+function startMission(id){
+  mission = MISSIONS[id];
+  clearWorld();
+  playerX = 0; speed = 0; distance = 0; elapsed = 0; timeLeft = mission.limit;
+  boostFuel = 1; wanted = 0; crashes = 0; nearMisses = 0; caughtCount = 0;
+  invuln = 0; shake = 0; spawnTimer = .8; policeTimer = 5;
+  lostTailTime = 0; perfectTime = 0; steerVel = 0;
+  if (mission.id === 'follow') {
+    target = buildRickshaw(0x2b6cb0, 0x1d4ed8);
+    target.position.set(0, 0, 34);
+    target.userData.lane = 0; target.userData.baseSpeed = 13.5;
+    scene.add(target);
+  }
+  spawnPetals();
+  state = 'playing';
+  document.getElementById('menu').hidden = true;
+  document.getElementById('winScreen').hidden = true;
+  document.getElementById('failScreen').hidden = true;
+  document.getElementById('pauseScreen').hidden = true;
+  document.getElementById('hud').hidden = false;
+  document.getElementById('touch').hidden = false;
+  document.getElementById('missionName').textContent = t(mission.name) + ' · ' + t(mission.place);
+  document.getElementById('objective').textContent = t(mission.obj);
+  document.getElementById('timerLabel').textContent = mission.id === 'escape' ? t('timeUp') : t('timeLeft');
+  wakeAudio(); checkRotate();
+  tone(440, .15, 'triangle', .06, 660);
+}
+function endMission(won, reason){
+  if (state !== 'playing') return;
+  state = won ? 'won' : 'lost';
+  setEngine(0, false);
+  document.getElementById('hud').hidden = true;
+  document.getElementById('touch').hidden = true;
+  if (won) {
+    let stars, detail;
+    if (mission.id === 'delivery' || mission.id === 'festival') {
+      stars = timeLeft >= mission.stars3 ? 3 : timeLeft >= mission.stars2 ? 2 : 1;
+      detail = fmt(t(mission.detail), { t: fmtTime(timeLeft) });
+    } else if (mission.id === 'escape') {
+      stars = crashes === 0 ? 3 : crashes === 1 ? 2 : 1;
+      detail = fmt(t(mission.detail), { c: crashes });
+    } else {
+      const pct = elapsed > 0 ? Math.round(perfectTime / elapsed * 100) : 0;
+      stars = pct >= 60 ? 3 : pct >= 35 ? 2 : 1;
+      detail = fmt(t(mission.detail), { p: pct });
+    }
+    stars = Math.max(1, stars - caughtCount);
+    const coinsEarned = COINS_FOR_STARS[stars];
+    const score = stars * 1000 + Math.round(Math.max(0, timeLeft) * 10) + nearMisses * 25;
+    saveBest(mission.id, stars);
+    awardCoins(coinsEarned, 'mission-' + mission.id + '-' + stars + 'stars');
+    submitScore(score, { mission: mission.id, result: 'win', stars, time: Math.round(elapsed), crashes, nearMisses });
+    document.getElementById('winTitle').textContent = t(mission.win);
+    document.getElementById('winStars').innerHTML =
+      [1, 2, 3].map(i => '<span class="pop' + (i <= stars ? '' : ' off') + '">★</span>').join('');
+    document.getElementById('winDetail').textContent = detail + '  ' + t('time') + ': ' + fmtTime(elapsed) +
+      ' · ' + t('nearMisses') + ': ' + nearMisses + ' · ' + t('crashes') + ': ' + crashes;
+    document.getElementById('winCoins').textContent = fmt(t('coinsEarned'), { n: coinsEarned });
+    document.getElementById('winScore').textContent = fmt(t('score'), { n: score });
+    document.getElementById('winScreen').hidden = false;
+    jingle();
+  } else {
+    const reasonKey = { time:'failTime', caught:'failCaught', crash:'failCrash', lost:'failLost' }[reason] || 'failTime';
+    document.getElementById('failTitle').textContent = t(reasonKey);
+    document.getElementById('failDetail').textContent = t(reasonKey) + '  ' + t('time') + ': ' + fmtTime(elapsed) +
+      ' · ' + t('nearMisses') + ': ' + nearMisses;
+    document.getElementById('failScreen').hidden = false;
+    tone(180, .5, 'sawtooth', .05, 60);
+  }
+}
+function doCrash(){
+  if (invuln > 0) return;
+  crashes++; invuln = 3; shake = 1.2; speed *= .25; wanted = Math.min(5, wanted + .8);
+  boostFuel = Math.max(0, boostFuel - .25);
+  toast(t('crash')); tone(120, .3, 'sawtooth', .08, 50);
+  // Escape is about outrunning the police, not a spotless paint job:
+  // crashes there cost speed and raise the heat, but only getting caught ends the run.
+  if (crashes >= 3 && mission.id !== 'escape') endMission(false, 'crash');
+}
+function doCaught(){
+  caughtCount++;
+  tone(520, .4, 'square', .06, 300);
+  for (const p of policeCars) scene.remove(p);
+  policeCars = [];
+  wanted = 1; invuln = 3; speed *= .4;
+  if (mission.id === 'escape') { endMission(false, 'caught'); }
+  else { toast(t('caught') + ' −1★'); }
+}
+function update(dt){
+  const left = keys.has('arrowleft') || keys.has('a') || testInput.left;
+  const right = keys.has('arrowright') || keys.has('d') || testInput.right;
+  const boosting = (keys.has('arrowup') || keys.has('w') || keys.has(' ') || testInput.boost) && boostFuel > .02;
+  const braking = keys.has('arrowdown') || keys.has('s') || testInput.brake;
+  const steer = (right ? 1 : 0) - (left ? 1 : 0);
+  steerVel += (steer * 11 - steerVel) * Math.min(1, dt * 8);
+  playerX = clamp(playerX + steerVel * dt, -ROAD_HALF, ROAD_HALF);
+  roll += ((steer * -.14) - roll) * Math.min(1, dt * 7);
+
+  const cruise = braking ? 6 : 16.5;
+  const targetSpeed = boosting ? 27 : cruise;
+  speed += (targetSpeed - speed) * Math.min(1, dt * (boosting ? 1.6 : .9));
+  if (boosting) boostFuel = Math.max(0, boostFuel - dt * .22);
+  else boostFuel = Math.min(1, boostFuel + dt * .07);
+  distance += speed * dt;
+  elapsed += dt;
+  if (mission.id !== 'escape') timeLeft = mission.limit - elapsed;
+  else timeLeft = mission.limit - elapsed;
+  invuln = Math.max(0, invuln - dt);
+  shake = Math.max(0, shake - dt * 2.2);
+
+  // wanted level: wild driving attracts police
+  if (speed > 21) wanted = Math.min(5, wanted + dt * .12);
+  else if (speed < 14) wanted = Math.max(0, wanted - dt * .06);
+  if (wanted >= 2) { policeTimer -= dt; if (policeTimer <= 0) { spawnPolice(); policeTimer = rand(6, 10); } }
+
+  // traffic spawn + movement
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawnTimer = rand(1.15, 2.3) / mission.traffic;
+    if (traffic.length < 9) spawnTraffic();
+  }
+  for (let i = traffic.length - 1; i >= 0; i--) {
+    const v = traffic[i];
+    v.position.z -= (speed - v.userData.speed) * dt;
+    if (v.position.z < -28 || v.position.z > 220) { scene.remove(v); traffic.splice(i, 1); continue; }
+    const dz = v.position.z, dx = Math.abs(v.position.x - playerX);
+    if (Math.abs(dz) < 2.4 && dx < (v.userData.width / 2 + .95)) { doCrash(); scene.remove(v); traffic.splice(i, 1); continue; }
+    if (!v.userData.passed && dz < -1) {
+      v.userData.passed = true;
+      if (dx > 1.9 && dx < 3.4 && invuln <= 0) {
+        nearMisses++; boostFuel = Math.min(1, boostFuel + .18);
+        wanted = Math.min(5, wanted + .35);
+        toast(t('nearMiss')); tone(880, .12, 'triangle', .05, 1300);
+      }
+    }
+  }
+  // police chase
+  for (let i = policeCars.length - 1; i >= 0; i--) {
+    const p = policeCars[i];
+    const pSpeed = speed + 3.5 + wanted * .6;
+    p.position.z += (pSpeed - speed) * dt;
+    p.position.x += clamp(playerX - p.position.x, -1, 1) * dt * 1.6;
+    const blink = Math.floor(elapsed * 6) % 2 === 0;
+    p.userData.lightR.material.color.setHex(blink ? 0xff2222 : 0x881111);
+    p.userData.lightB.material.color.setHex(blink ? 0x1122aa : 0x2244ff);
+    if (p.position.z < -70) { scene.remove(p); policeCars.splice(i, 1); continue; }
+    if (Math.abs(p.position.z) < 2.6 && Math.abs(p.position.x - playerX) < 1.9 && invuln <= 0) { doCaught(); break; }
+  }
+  // follow-target rickshaw
+  if (target) {
+    const wobble = Math.sin(elapsed * .55) * 2.0;
+    target.userData.lane = wobble;
+    target.position.x += (wobble - target.position.x) * Math.min(1, dt * 1.2);
+    const tSpeed = target.userData.baseSpeed + Math.sin(elapsed * .3) * 1.6;
+    target.position.z += (tSpeed - speed) * dt;
+    const gap = target.position.z;
+    inPerfect = gap >= 12 && gap <= 45;
+    if (inPerfect) perfectTime += dt;
+    if (gap > 75) { lostTailTime += dt; if (lostTailTime > 5) { endMission(false, 'lost'); return; } }
+    else lostTailTime = 0;
+    if (gap < 5.5) {
+      // soft bump into the target: shoved back, no crash counted, brief warning
+      if (invuln <= 0) {
+        toast(t('tooClose')); tone(220, .2, 'square', .05, 140);
+        speed *= .4; target.position.z = 14; invuln = 2;
+      }
+    }
+    if (gap < -4) { endMission(false, 'lost'); return; }
+  }
+  // scenery scroll + recycle
+  for (const seg of segments) {
+    seg.position.z -= speed * dt;
+    if (seg.position.z < -60) seg.position.z += 240;
+  }
+  for (const p of petals) {
+    p.position.y -= p.userData.vy * dt;
+    p.position.z -= speed * dt * .9;
+    p.rotation.x += p.userData.spin * dt; p.rotation.y += p.userData.spin * dt * .7;
+    if (p.position.y < .1 || p.position.z < -10) { p.position.y = rand(6, 12); p.position.z = rand(40, 100); p.position.x = rand(-9, 9); }
+  }
+  skyMesh.position.set(camera.position.x, 0, camera.position.z);
+
+  // mission end checks
+  if ((mission.id === 'delivery' || mission.id === 'festival') && distance >= mission.goal) { endMission(true); return; }
+  if (mission.id === 'follow' && distance >= mission.goal) { endMission(true); return; }
+  if (mission.id === 'escape' && elapsed >= mission.limit) { endMission(true); return; }
+  if (mission.id !== 'escape' && timeLeft <= 0) { endMission(false, 'time'); return; }
+  if (mission.id === 'escape' && timeLeft <= 0) { endMission(true); return; }
+}
+function hud(){
+  document.getElementById('timer').textContent = fmtTime(timeLeft);
+  document.getElementById('timer').classList.toggle('warn', timeLeft <= 20 && timeLeft > 0 && mission.id !== 'escape');
+  const prog = mission.id === 'escape'
+    ? clamp(elapsed / mission.limit, 0, 1)
+    : mission.goal ? clamp(distance / mission.goal, 0, 1) : 0;
+  document.getElementById('progressBar').style.width = (prog * 100).toFixed(1) + '%';
+  document.getElementById('speed').textContent = Math.round(speed * 3.6);
+  document.getElementById('boostBar').style.width = (boostFuel * 100).toFixed(0) + '%';
+  const w = Math.round(wanted);
+  document.getElementById('wanted').innerHTML =
+    '★'.repeat(w).split('').map(() => '<span>★</span>').join('') +
+    '<span class="dim">' + '☆'.repeat(5 - w) + '</span>';
+  document.getElementById('wanted').title = 'Wanted level ' + w + '/5';
+}
+let acc = 0; // fixed-timestep accumulator: simulation advances in real time
+function frame(){ // even when SwiftShader / a slow device renders at 1-2 FPS
+  requestAnimationFrame(frame);
+  const rawDt = Math.min(clock.getDelta(), .5);
+  if (state === 'playing') {
+    acc += rawDt;
+    let n = 0;
+    while (acc >= .05 && n < 14) { update(.05); acc -= .05; n++; if (state !== 'playing') break; }
+    if (n === 14) acc = 0; // drop backlog rather than spiral on very slow frames
+    setEngine(speed / 27, keys.has(' ') || testInput.boost); hud();
+  } else acc = 0;
+  // player + camera follow
+  const fdt = Math.min(rawDt, .1);
+  player.position.x += (playerX - player.position.x) * Math.min(1, fdt * 10);
+  player.rotation.z = roll;
+  player.rotation.y = -steerVel * .02;
+  const sh = shake > 0 ? (Math.random() - .5) * shake * .5 : 0;
+  camera.position.set(player.position.x * .45 + sh, camY + Math.sin(clock.elapsedTime * 30) * .02 * (speed / 27), camZ);
+  camera.lookAt(player.position.x * .7 + sh, 1.1, 14);
+  if (invuln > 0 && Math.floor(clock.elapsedTime * 8) % 2 === 0) player.visible = false; else player.visible = true;
+  renderer.render(scene, camera);
+}
+
+/* ---------------- UI: render, input, screens ---------------- */
+function renderMissionList(){
+  const list = document.getElementById('missionList');
+  list.innerHTML = '';
+  for (const id of Object.keys(MISSIONS)) {
+    const m = MISSIONS[id];
+    const best = bestStars(id);
+    const card = document.createElement('div');
+    card.className = 'mission';
+    const mins = Math.round(m.limit / 60 * 10) / 10;
+    card.innerHTML =
+      '<h3><span class="num">' + ({ delivery:'१', escape:'२', follow:'३', festival:'४' })[id] + ' · </span>' +
+      t(m.name) + ' <span style="opacity:.65;font-weight:400">— ' + t(m.place) + '</span></h3>' +
+      '<p>' + t(m.desc) + '</p>' +
+      '<div class="meta"><span class="dur">⏱ ' + (m.goal ? (m.goal / 1000).toFixed(1).replace('.', '.') + ' km · ' : '') +
+      mins + ' ' + t('mins') + '</span>' +
+      '<span class="best">' + '★'.repeat(best) + '<span style="color:rgba(255,246,232,.25)">' + '☆'.repeat(3 - best) + '</span></span></div>' +
+      '<button class="play" data-mission="' + id + '">▶ ' + t('play') + '</button>';
+    list.appendChild(card);
+  }
+  list.querySelectorAll('[data-mission]').forEach(b =>
+    b.addEventListener('click', () => { wakeAudio(); startMission(b.dataset.mission); }));
+}
+function renderAll(){
+  document.documentElement.lang = lang;
+  document.getElementById('eyebrow').textContent = t('eyebrow');
+  document.getElementById('tagline').textContent = t('tagline');
+  document.getElementById('coinsLabel').textContent = t('coins');
+  document.getElementById('coinsVal').textContent = coins;
+  document.getElementById('greet').textContent =
+    profile.nickname && profile.nickname !== 'Guest' ? 'Namaste, ' + profile.nickname + '!' : t('greetGuest');
+  document.getElementById('howto').textContent = t('howto');
+  document.getElementById('menuLang').textContent = lang === 'en' ? '🌐 नेपाली' : '🌐 English';
+  document.getElementById('menuExitLabel').textContent = t('hub');
+  document.getElementById('boostLabel').textContent = t('boost');
+  document.getElementById('rotateTitle').textContent = t('rotateTitle');
+  document.getElementById('rotateText').textContent = t('rotateText');
+  document.getElementById('btnRotatePlay').textContent = t('playAnyway');
+  document.getElementById('pauseTitle').textContent = t('paused');
+  document.getElementById('pauseDetail').textContent = t('pauseDetail');
+  document.getElementById('btnLang').textContent = lang === 'en' ? 'ने' : 'EN';
+  document.querySelector('#btnReplay span').textContent = t('replay');
+  document.getElementById('btnWinMissions').textContent = t('missions');
+  document.getElementById('btnWinExit').textContent = t('hub');
+  document.querySelector('#btnRetry span').textContent = t('retry');
+  document.getElementById('btnFailMissions').textContent = t('missions');
+  document.getElementById('btnFailExit').textContent = t('hub');
+  document.querySelector('#btnResume span').textContent = t('resume');
+  document.getElementById('btnPauseRestart').textContent = t('restart');
+  document.getElementById('btnPauseMissions').textContent = t('missions');
+  if (mission && state !== 'menu') {
+    document.getElementById('missionName').textContent = t(mission.name) + ' · ' + t(mission.place);
+    document.getElementById('objective').textContent = t(mission.obj);
+  }
+  updateMuteBtns();
+  renderMissionList();
+}
+function showMenu(){
+  state = 'menu'; mission = null;
+  clearWorld();
+  setEngine(0, false);
+  document.getElementById('menu').hidden = false;
+  document.getElementById('winScreen').hidden = true;
+  document.getElementById('failScreen').hidden = true;
+  document.getElementById('pauseScreen').hidden = true;
+  document.getElementById('hud').hidden = true;
+  document.getElementById('touch').hidden = true;
+  renderAll();
+  checkRotate();
+}
+function pauseGame(){
+  if (state !== 'playing') return;
+  state = 'paused'; keys.clear();
+  setEngine(0, false);
+  document.getElementById('pauseScreen').hidden = false;
+}
+function resumeGame(){
+  if (state !== 'paused') return;
+  state = 'playing';
+  document.getElementById('pauseScreen').hidden = true;
+  clock.getDelta();
+}
+function toggleLang(){ lang = lang === 'en' ? 'ne' : 'en'; renderAll(); }
+function checkRotate(){
+  // Show only while driving in portrait on a phone, until dismissed.
+  const portrait = window.innerHeight > window.innerWidth && window.innerWidth < 700;
+  document.getElementById('rotate').hidden = !(portrait && !rotateDismissed && (state === 'playing' || state === 'paused'));
+}
+let rotateDismissed = false;
+document.getElementById('btnRotatePlay').addEventListener('click', () => {
+  rotateDismissed = true; document.getElementById('rotate').hidden = true;
+});
+
+/* buttons */
+document.getElementById('btnPause').addEventListener('click', () => { if (state === 'playing') pauseGame(); else if (state === 'paused') resumeGame(); });
+document.getElementById('btnResume').addEventListener('click', resumeGame);
+document.getElementById('btnPauseRestart').addEventListener('click', () => { if (mission) startMission(mission.id); });
+document.getElementById('btnPauseMissions').addEventListener('click', showMenu);
+document.getElementById('btnReplay').addEventListener('click', () => { if (mission) startMission(mission.id); });
+document.getElementById('btnRetry').addEventListener('click', () => { if (mission) startMission(mission.id); });
+document.getElementById('btnWinMissions').addEventListener('click', showMenu);
+document.getElementById('btnFailMissions').addEventListener('click', showMenu);
+function exitToHub(){
+  post({ type:'exit' });
+  if (standalone) showMenu();
+}
+document.getElementById('btnWinExit').addEventListener('click', exitToHub);
+document.getElementById('btnFailExit').addEventListener('click', exitToHub);
+document.getElementById('menuExit').addEventListener('click', exitToHub);
+document.getElementById('menuLang').addEventListener('click', toggleLang);
+document.getElementById('btnLang').addEventListener('click', toggleLang);
+function toggleMute(){ muted = !muted; wakeAudio(); updateMuteBtns(); }
+document.getElementById('btnMute').addEventListener('click', toggleMute);
+document.getElementById('menuSound').addEventListener('click', toggleMute);
+
+/* keyboard */
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+  if (e.repeat) return;
+  wakeAudio();
+  if (k === 'p' || k === 'escape') { if (state === 'playing') pauseGame(); else if (state === 'paused') resumeGame(); return; }
+  if (k === 'r' && (state === 'playing' || state === 'paused' || state === 'won' || state === 'lost') && mission) { startMission(mission.id); return; }
+  if (k === 'enter' && state === 'menu') { startMission('delivery'); return; }
+  keys.add(k);
+});
+window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur', () => { keys.clear(); if (state === 'playing') pauseGame(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'playing') pauseGame(); });
+
+/* touch buttons */
+function bindHold(id, key){
+  const b = document.getElementById(id);
+  if (!b) return;
+  const down = e => { e.preventDefault(); wakeAudio(); testInput[key] = true; try { b.setPointerCapture(e.pointerId); } catch(err) {} };
+  const up = () => { testInput[key] = false; };
+  b.addEventListener('pointerdown', down);
+  b.addEventListener('pointerup', up);
+  b.addEventListener('pointercancel', up);
+  b.addEventListener('lostpointercapture', up);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+bindHold('btnLeft', 'left'); bindHold('btnRight', 'right');
+bindHold('btnBoost', 'boost'); bindHold('btnBrake', 'brake');
+
+/* ---------------- test hooks (used by Playwright verification) ---------------- */
+window.__KV = {
+  get state(){ return state; },
+  get mission(){ return mission && mission.id; },
+  get distance(){ return distance; },
+  get speed(){ return speed; },
+  get playerX(){ return playerX; },
+  get wanted(){ return wanted; },
+  get timeLeft(){ return timeLeft; },
+  get elapsed(){ return elapsed; },
+  get crashes(){ return crashes; },
+  get coins(){ return coins; },
+  get lang(){ return lang; },
+  get traffic(){ return traffic.map(v => ({ x: v.position.x, z: v.position.z })); },
+  get target(){ return target ? { x: target.position.x, z: target.position.z } : null; },
+  get police(){ return policeCars.map(p => ({ x: p.position.x, z: p.position.z })); },
+  startMission, showMenu,
+  setInput(o){ Object.assign(testInput, o); },
+  setLang(l){ lang = l; renderAll(); },
+};
+
+/* ---------------- init ---------------- */
+try {
+  initThree();
+  renderAll();
+  post({ type:'ready' });
+  frame();
+} catch (err) {
+  document.getElementById('tagline').textContent = 'WebGL could not start: ' + err.message;
+  document.getElementById('menu').hidden = false;
+  console.error(err);
+}
+</script>
+</body>
+</html>
